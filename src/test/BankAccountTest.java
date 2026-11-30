@@ -10,6 +10,7 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.fail;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -138,6 +139,17 @@ public class BankAccountTest {
         testAccount.deposit(50);
        assertEquals(50,testAccount.getBalance(),0);
 
+      }
+
+      @Test 
+      public void testGetTransactionType() {
+        BankAccount testAccount = new BankAccount(0);
+        testAccount.deposit(10);
+        List<Transaction> deposits = new ArrayList<>();
+        List<Transaction> withdrawals = new ArrayList<>();
+
+        assertEquals(deposits.size(), 1);
+        assertEquals(withdrawals.size(), 0);
       }
 
 
