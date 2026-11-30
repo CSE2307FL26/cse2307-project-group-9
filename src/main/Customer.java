@@ -72,4 +72,5 @@ public class Customer {
         sender.withdraw(amount);
         receiver.deposit(amount);
     }
+
 }

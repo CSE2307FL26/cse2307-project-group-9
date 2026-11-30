@@ -65,5 +65,23 @@ public class BankAccount {
     public void setBankAmount(double n) {
         balance = n;
     }
+
+    public List<Transaction> getType(String type) {
+        List<Transaction> listType = new ArrayList<>();
+        if (type.equals("Deposit")) {
+            for (Transaction t : transactions) {
+                if (t.getType().equals("Deposit")) {
+                    listType.add(t);
+                }
+            }
+        } else if (type.equals("Withdrawal")) {
+            for (Transaction t : transactions) {
+                if (t.getType().equals("Withdrawal")) {
+                    listType.add(t);
+                }
+            }
+        }
+        return listType;
+    }
  
 }

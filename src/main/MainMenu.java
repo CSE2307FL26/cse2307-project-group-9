@@ -7,7 +7,7 @@ import java.util.Scanner;
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
-	private static final int MAX_SELECTION = 10;
+	private static final int MAX_SELECTION = 11;
 
     private BankAccount currentAccount;
     private Customer customer;
@@ -34,6 +34,7 @@ public class MainMenu {
         System.out.println("8. Close account");
         System.out.println("9. Transfer money");
         System.out.println("10. View complete bank history");
+        System.out.println("11. Search Transaction History by Type");
     }
 
     public int getUserSelection(int max) {
@@ -84,6 +85,8 @@ public class MainMenu {
             case 10:
                 showCompleteBankingHistory();
                 break;
+            case 11:
+                searchTransactionHistoryByType();
         }
     }
 
@@ -336,7 +339,31 @@ public class MainMenu {
     }
 }
 
-   
+ 
+    public void searchTransactionHistoryByType() {
+         System.out.println("You are currently in bank account " + currentAccount.getAccountId());
+         System.out.println("What type of transaction are you searching for?");
+         System.out.println("'1' for Deposit, '2' for Withdrawal");
+         int choice = keyboardInput.nextInt();
+         List<Transaction> types;
+         if (choice == 1) {
+            types = currentAccount.getType("Deposit");
+            System.out.println("Deposits");
+         } else if (choice == 2) {
+            types = currentAccount.getType("Withdrawal");
+            System.out.println("Withdrawals:");
+         } else {
+            types = new ArrayList<>();
+         }
+
+         if (types.isEmpty()) {
+            System.out.println("No transactions of this type");
+         } else {
+            for (Transaction t : types) {
+                System.out.println(t.getDate() + " | ID: " + t.getID() + " | " + t.getAmount());
+            }
+        }
+    }  
 
 
     public void run() {
