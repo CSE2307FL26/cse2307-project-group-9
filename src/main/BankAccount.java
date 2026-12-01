@@ -26,6 +26,27 @@ public class BankAccount {
         }
     }
 
+
+public void addInterestPayment(double amount) {
+
+    // Interest payment must be positive
+    if (amount <= 0) {
+        throw new IllegalArgumentException(
+            "Interest payment must be greater than zero."
+        );
+    }
+
+    // Add interest to the account balance
+    this.balance += amount;
+
+    // Record the interest payment
+    Transaction transaction =
+        new Transaction("Interest", amount);
+
+    transactions.add(transaction);
+}
+
+
     public double getBalance() {
         return this.balance;
     }

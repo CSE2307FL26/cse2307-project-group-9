@@ -12,6 +12,7 @@ public class MainMenu {
     private BankAccount currentAccount;
     private Customer customer;
     private Scanner keyboardInput;
+    private Administrator administrator;
 
     public MainMenu() {
         this(new Customer("customer1", "password123"));
@@ -19,8 +20,10 @@ public class MainMenu {
 
     public MainMenu(Customer customer) {
 
-        // Use the customer passed into the constructor
+        // Use the customer passed into the constructor or administrator
         this.customer = customer;
+        this.administrator = new Administrator("admin1", "admin123");
+        
         this.keyboardInput = new Scanner(System.in);
         this.currentAccount = customer.getAccounts().get(0);
     }
@@ -54,6 +57,106 @@ public class MainMenu {
 
         return false;
     }
+
+// Administrator login functionality
+public boolean administratorLogin() {
+
+    int attempts = 0;
+
+    while (attempts < 3) {
+
+        System.out.print("Enter administrator username: ");
+        String username = keyboardInput.next();
+
+        System.out.print("Enter administrator password: ");
+        String password = keyboardInput.next();
+
+        if (administrator.login(username, password)) {
+
+            System.out.println("Administrator login successful!");
+            System.out.println("Welcome to 237 Bank Administration!");
+
+            return true;
+        }
+
+        System.out.println("Incorrect username or password.");
+        attempts++;
+    }
+
+    System.out.println("Too many failed login attempts.");
+
+    return false;
+}
+
+
+public void performAddInterest() {
+
+    // Display available customer accounts
+    System.out.println("\nAvailable bank accounts:");
+
+    for (BankAccount account : customer.getAccounts()) {
+
+        System.out.println(
+            "Account ID: " + account.getAccountId() +
+            " | Balance: $" + String.format("%.2f", account.getBalance())
+        );
+    }
+
+    // Ask administrator which account to select
+    System.out.print("\nEnter account ID: ");
+
+    int accountID = keyboardInput.nextInt();
+
+    // Find the selected account
+    BankAccount selectedAccount = null;
+
+    for (BankAccount account : customer.getAccounts()) {
+
+        if (account.getAccountId() == accountID) {
+            selectedAccount = account;
+            break;
+        }
+    }
+
+    if (selectedAccount == null) {
+        System.out.println("Account not found.");
+        return;
+    }
+
+    // Ask how much interest to add
+    System.out.print("Enter interest payment amount: $");
+
+    double amount = keyboardInput.nextDouble();
+
+    try {
+
+        administrator.addInterest(selectedAccount, amount);
+
+        System.out.println("Interest payment successful!");
+
+        System.out.println(
+            "New account balance: $" +
+            String.format("%.2f", selectedAccount.getBalance())
+        );
+
+    } catch (IllegalArgumentException e) {
+
+        System.out.println(
+            "Interest payment failed: " + e.getMessage()
+        );
+    }
+}
+
+
+
+public void displayAdministratorOptions() {
+
+    System.out.println("\n237 Bank Administrator Menu");
+
+    System.out.println("1. Add interest payment");
+    System.out.println("2. Exit administrator menu");
+}
+
 
     public void displayOptions() {
 
@@ -140,7 +243,7 @@ public class MainMenu {
         currentAccount.deposit(depositAmount);
 
         System.out.println("Deposit successful!");
-        System.out.println("New balance: $" + currentAccount.getBalance());
+        System.out.println("New balance: $" + String.format("%.2f", currentAccount.getBalance()));
     }
 
     // Transaction history functionality
@@ -343,10 +446,21 @@ public class MainMenu {
         }
     }
 
-    // Run the banking application
-    public void run() {
+// Run banking application    
+public void run() {
 
-        // Require customer login first
+    System.out.println("\nWelcome to 237 Bank!");
+
+    System.out.println("1. Customer Login");
+    System.out.println("2. Administrator Login");
+
+    System.out.print("Please select your login type: ");
+
+    int loginSelection = keyboardInput.nextInt();
+
+    // Customer login
+    if (loginSelection == 1) {
+
         if (!customerLogin()) {
             return;
         }
@@ -361,7 +475,42 @@ public class MainMenu {
 
             processInput(selection);
         }
+
     }
+
+    // Administrator login
+    else if (loginSelection == 2) {
+
+        if (!administratorLogin()) {
+            return;
+        }
+
+        int selection = -1;
+
+        while (selection != 2) {
+
+            displayAdministratorOptions();
+
+            selection = getUserSelection(2);
+
+            if (selection == 1) {
+                performAddInterest();
+            }
+
+            else if (selection == 2) {
+                System.out.println(
+                    "Exiting administrator menu."
+                );
+            }
+        }
+
+    }
+
+    else {
+        System.out.println("Invalid login selection.");
+    }
+}
+
 
     public static void main(String[] args) {
 
