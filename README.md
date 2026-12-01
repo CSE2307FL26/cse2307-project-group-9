@@ -17,18 +17,30 @@ Micaiah Finerson
 7. A bank customer should be able to transfer money from one account to another. (Micaiah) 
 8. A bank adminstrator should be able to collect fees from existing accounts when necessary.
 9. A bank adminstrator should be able to add an interest payment to an existing account when necessary.
+10. A user should be able to create a password and log into their account
+11. A bank customer should be able to view their entire bank history and information
+12. A bank customer should be able to search their transaction history by transaction type.
+
+## What user stories were completed this iteration 
 
 ## What user stories do you intend to complete next iteration?
+1. A user should be able to create a password and log into their account
+2. A bank customer should be able to view their entire bank history and information
+3. A bank customer should be able to search their transaction history by transaction type.
+4. A bank customer should be able to login into their account
+5. A bank administrator should be able to add an interest payment to an existing account when necessary
 
-Imaan- 8  
-Anna - A bank customer should be able to view their entire bank history and information  
-Anna - A bank customer should be able to search their transaction history by transaction type.  
-Micaiah - A bank customer should be able to login into their account  
-Micaiah - 9  
+#What user stories do you intend to complete next iteration?
+Imaan- Bank administrator should be able to log into their account  
+Imaan - A bank customer shoul dbe able to login to their account with existing password  
+Anna - 8  
+Anna - A bank customer should be able to request a loan and see that on administrator side   
+Micaiah - Bank customer should be able to log out of account    
+Micaiah - 10    
 
 ## Is there anything that you implemented but doesn't currently work?
 
-N/A
+Imaan is currently working on the framework for how to incorporate the password protection for account access, so the second user story for her might need to wait until next iteration
 
 ## What commands are needed to compile and run your code from the command line?
 From cse2307-project-group-9>   
