@@ -32,7 +32,6 @@ public class Customer {
     public int getSize() {
         return size;
     }
-<<<<<<< HEAD
     private String password;   // put this at the top with your other fields
 
     public void setPassword(String password) {
@@ -42,7 +41,6 @@ public class Customer {
     public boolean checkPassword(String attempt) {
         return password != null && password.equals(attempt);
     }
-=======
 
     public boolean closeAccount(int accountNumber) {
 
@@ -84,5 +82,4 @@ public class Customer {
         receiver.deposit(amount);
     }
 
->>>>>>> origin/development
 }

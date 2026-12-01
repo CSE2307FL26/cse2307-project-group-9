@@ -9,21 +9,15 @@ public class BankAccount {
     private double balance;
     private List<Transaction> transactions;
     private int ID;
-<<<<<<< HEAD
     private String password;
-=======
     private boolean active;
->>>>>>> origin/development
 
     public BankAccount(int accountID) {
         this.balance = 0;
         transactions = new ArrayList<>();
         this.ID = accountID;
-<<<<<<< HEAD
         this.password=password;
-=======
         this.active = true;
->>>>>>> origin/development
     }
 
     public void deposit(double amount) {
@@ -62,7 +56,6 @@ public class BankAccount {
         return ID;
     }
 
-<<<<<<< HEAD
     public void setPassword(String password) {
         this.password = password;
     }
@@ -71,7 +64,6 @@ public class BankAccount {
         return this.password.equals(attempt);
     }
 
-=======
     public boolean getStatus() {
         return active;
     }
@@ -101,6 +93,5 @@ public class BankAccount {
         }
         return listType;
     }
->>>>>>> origin/development
  
 }
