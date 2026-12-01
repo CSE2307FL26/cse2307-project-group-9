@@ -21,14 +21,22 @@ Micaiah Finerson
 11. A bank customer should be able to view their entire bank history and information
 12. A bank customer should be able to search their transaction history by transaction type.
 
-## What user stories do you intend to complete next iteration?
+## What user stories were completed this iteration 
 
+## What user stories do you intend to complete next iteration?
+1. A user should be able to create a password and log into their account
+2. A bank customer should be able to view their entire bank history and information
+3. A bank customer should be able to search their transaction history by transaction type.
+4. A bank customer should be able to login into their account
+5. A bank administrator should be able to add an interest payment to an existing account when necessary
+
+#What user stories do you intend to complete next iteration?
 Imaan- A user should be able to create a password and log into their account  
 Imaan - A user should be able to access their account information based on a password  
-Anna - A bank customer should be able to view their entire bank history and information    
-Anna - A bank customer should be able to search their transaction history by transaction type.    
+Anna - 8  
+Anna - A bank customer should be able to request a loan and see that on administrator side   
 Micaiah - A bank customer should be able to login into their account    
-Micaiah - 9    
+Micaiah - 10    
 
 ## Is there anything that you implemented but doesn't currently work?
 
