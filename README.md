@@ -31,11 +31,11 @@ Micaiah Finerson
 5. A bank administrator should be able to add an interest payment to an existing account when necessary
 
 #What user stories do you intend to complete next iteration?
-Imaan- A user should be able to create a password and log into their account  
-Imaan - A user should be able to access their account information based on a password  
+Imaan- Bank administrator should be able to log into their account  
+Imaan - A bank customer shoul dbe able to login to their account with existing password  
 Anna - 8  
 Anna - A bank customer should be able to request a loan and see that on administrator side   
-Micaiah - A bank customer should be able to login into their account    
+Micaiah - Bank customer should be able to log out of account    
 Micaiah - 10    
 
 ## Is there anything that you implemented but doesn't currently work?
