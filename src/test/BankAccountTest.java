@@ -143,14 +143,12 @@ public class BankAccountTest {
 
       }
 
-<<<<<<< HEAD
       @Test
     public void testCheckPassword() {
         BankAccount testAccount= new BankAccount(0);
         assertTrue(testAccount.checkPassword("secret"));
         assertFalse(testAccount.checkPassword("wrong"));
     }
-=======
       @Test 
       public void testGetTransactionType() {
         BankAccount testAccount = new BankAccount(0);
@@ -161,7 +159,6 @@ public class BankAccountTest {
         assertEquals(deposits.size(), 1);
         assertEquals(withdrawals.size(), 0);
       }
->>>>>>> origin/development
 
 
 }
