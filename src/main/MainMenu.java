@@ -18,12 +18,36 @@ public class MainMenu {
         this.customer = new Customer();
         this.keyboardInput = new Scanner(System.in);
         this.currentAccount = customer.getAccounts().get(0);
+
+    }
+    public void createPassword() {
+        String pw = "";
+        while (pw.length() < 4) {
+            System.out.print("Create a password (at least 4 characters): ");
+            pw = keyboardInput.next();
+        }
+        customer.setPassword(pw);
+        System.out.println("Password set.");
+    }
+    
+    public boolean login() {
+        int attempts = 3;
+        while (attempts > 0) {
+            System.out.print("Enter your password: ");
+            String attempt = keyboardInput.next();
+           if (customer.checkPassword(attempt)) {
+                System.out.println("Login successful.");
+                return true;
+            }
+            attempts--;
+            System.out.println("Incorrect password. Attempts left: " + attempts);
+        }
+        return false;
     }
 
     public void displayOptions() {
-
-        System.out.println("\nWelcome to the 237 Bank App!");
-
+        System.out.println("Welcome to the 237 Bank App!");
+        
         System.out.println("1. Make a deposit");
         System.out.println("2. Exit the app");
         System.out.println("3. See Transaction History");
@@ -38,23 +62,16 @@ public class MainMenu {
     }
 
     public int getUserSelection(int max) {
-
         int selection = -1;
-
-        while (selection < 1 || selection > max) {
-
+        while(selection < 1 || selection > max) {
             System.out.print("Please make a selection: ");
-
             selection = keyboardInput.nextInt();
         }
-
         return selection;
     }
 
     public void processInput(int selection) {
-
         switch (selection) {
-
             case 1:
                 performDeposit();
                 break;
@@ -90,19 +107,14 @@ public class MainMenu {
         }
     }
 
-    // Deposit functionality
     public void performDeposit() {
 
         double depositAmount = -1;
-
-        while (depositAmount <= 0) {
-
+        while(depositAmount < 0) {
             System.out.print("How much would you like to deposit: ");
             depositAmount = keyboardInput.nextDouble();
         }
         currentAccount.deposit(depositAmount);
-        System.out.println("Deposit successful!");
-        System.out.println("New balance: $" + currentAccount.getBalance());
     }
 
     public void showTransactionHistory() {
@@ -112,7 +124,6 @@ public class MainMenu {
             System.out.println("No transaction history");
             return;
         }
-
 
         for (Transaction t : history) {
             String symbol = "";
@@ -367,25 +378,23 @@ public class MainMenu {
 
 
     public void run() {
-
         int selection = -1;
-
-        while (selection != EXIT_SELECTION) {
-
+        while(selection != EXIT_SELECTION) {
             displayOptions();
-
             selection = getUserSelection(MAX_SELECTION);
-
             processInput(selection);
         }
     }
 
     public static void main(String[] args) {
-
         MainMenu bankApp = new MainMenu();
-
+        bankApp.createPassword();  
+        if (bankApp.login()) {
+            bankApp.run();
+}
         bankApp.run();
     }
+
 }
 
 

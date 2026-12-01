@@ -8,6 +8,8 @@ import main.Customer;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -141,6 +143,14 @@ public class BankAccountTest {
 
       }
 
+<<<<<<< HEAD
+      @Test
+    public void testCheckPassword() {
+        BankAccount testAccount= new BankAccount(0);
+        assertTrue(testAccount.checkPassword("secret"));
+        assertFalse(testAccount.checkPassword("wrong"));
+    }
+=======
       @Test 
       public void testGetTransactionType() {
         BankAccount testAccount = new BankAccount(0);
@@ -151,6 +161,7 @@ public class BankAccountTest {
         assertEquals(deposits.size(), 1);
         assertEquals(withdrawals.size(), 0);
       }
+>>>>>>> origin/development
 
 
 }
