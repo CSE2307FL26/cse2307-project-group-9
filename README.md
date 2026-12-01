@@ -17,6 +17,9 @@ Micaiah Finerson
 7. A bank customer should be able to transfer money from one account to another. (Micaiah) 
 8. A bank adminstrator should be able to collect fees from existing accounts when necessary.
 9. A bank adminstrator should be able to add an interest payment to an existing account when necessary.
+10. A user should be able to create a password and log into their account
+11. A bank customer should be able to view their entire bank history and information
+12. A bank customer should be able to search their transaction history by transaction type.
 
 ## What user stories do you intend to complete next iteration?
 
