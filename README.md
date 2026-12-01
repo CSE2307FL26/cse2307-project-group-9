@@ -20,7 +20,8 @@ Micaiah Finerson
 
 ## What user stories do you intend to complete next iteration?
 
-Imaan- 8  
+Imaan- A user should be able to create a password and log into their account
+Imaan - A user should be able to access their account information based on a password
 Anna - A bank customer should be able to view their entire bank history and information  
 Anna - A bank customer should be able to search their transaction history by transaction type.  
 Micaiah - A bank customer should be able to login into their account  
@@ -28,7 +29,7 @@ Micaiah - 9
 
 ## Is there anything that you implemented but doesn't currently work?
 
-N/A
+Imaan is currently working on the framework for how to incorporate the password protection for account access, so the second user story for her might need to wait until next iteration
 
 ## What commands are needed to compile and run your code from the command line?
 From cse2307-project-group-9>   
