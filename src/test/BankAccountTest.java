@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -142,12 +143,25 @@ public class BankAccountTest {
 
       }
 
+<<<<<<< HEAD
       @Test
     public void testCheckPassword() {
         BankAccount testAccount= new BankAccount(0);
         assertTrue(testAccount.checkPassword("secret"));
         assertFalse(testAccount.checkPassword("wrong"));
     }
+=======
+      @Test 
+      public void testGetTransactionType() {
+        BankAccount testAccount = new BankAccount(0);
+        testAccount.deposit(10);
+        List<Transaction> deposits = new ArrayList<>();
+        List<Transaction> withdrawals = new ArrayList<>();
+
+        assertEquals(deposits.size(), 1);
+        assertEquals(withdrawals.size(), 0);
+      }
+>>>>>>> origin/development
 
 
 }
