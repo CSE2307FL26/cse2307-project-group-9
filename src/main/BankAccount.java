@@ -9,11 +9,13 @@ public class BankAccount {
     private double balance;
     private List<Transaction> transactions;
     private int ID;
+    private String password;
 
     public BankAccount(int accountID) {
         this.balance = 0;
         transactions = new ArrayList<>();
         this.ID = accountID;
+        this.password=password;
     }
 
     public void deposit(double amount) {
@@ -49,5 +51,14 @@ public class BankAccount {
     public int getAccountId() {
         return ID;
     }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public boolean checkPassword(String attempt) {
+        return this.password.equals(attempt);
+    }
+
  
 }
