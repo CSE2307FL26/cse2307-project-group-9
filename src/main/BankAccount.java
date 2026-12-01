@@ -16,7 +16,6 @@ public class BankAccount {
         this.balance = 0;
         transactions = new ArrayList<>();
         this.ID = accountID;
-        this.password=password;
         this.active = true;
     }
 

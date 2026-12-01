@@ -7,7 +7,8 @@ public class Customer {
 
     private List<BankAccount> accounts;
     private int size;
-    
+    private String password;   
+
     public Customer() {
         //First accounts ID starts at 0
         BankAccount userAccount = new BankAccount(0); 
@@ -29,14 +30,6 @@ public class Customer {
         return newAccount;
     }
 
-    public int getSize() {
-        return size;
-    }
-    private String password;   // put this at the top with your other fields
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
 
     public boolean checkPassword(String attempt) {
         return password != null && password.equals(attempt);
@@ -82,4 +75,15 @@ public class Customer {
         receiver.deposit(amount);
     }
 
+    public String getPassword() {
+        return password;
+    }
+
+    public int getSize() {
+        return size;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
 }
