@@ -12,38 +12,70 @@ public class MainMenu {
     private BankAccount currentAccount;
     private Customer customer;
     private Scanner keyboardInput;
+    private PasswordManager PasswordManager;
 
     public MainMenu() {
 
         this.customer = new Customer();
         this.keyboardInput = new Scanner(System.in);
         this.currentAccount = customer.getAccounts().get(0);
+        this.PasswordManager = new PasswordManager();
 
     }
-    public void createPassword() {
-        String pw = "";
-        while (pw.length() < 4) {
-            System.out.print("Create a password (at least 4 characters): ");
-            pw = keyboardInput.next();
-        }
-        customer.setPassword(pw);
-        System.out.println("Password set.");
-    }
-    
+
     public boolean login() {
+        System.out.print("Enter your customer ID: ");
+        String id = keyboardInput.next();
+
         int attempts = 3;
         while (attempts > 0) {
             System.out.print("Enter your password: ");
             String attempt = keyboardInput.next();
-           if (customer.checkPassword(attempt)) {
+            if (PasswordManager.checkLogin(id, attempt)) {
                 System.out.println("Login successful.");
                 return true;
             }
             attempts--;
-            System.out.println("Incorrect password. Attempts left: " + attempts);
+            System.out.println("Incorrect ID or password. Attempts left: " + attempts);
         }
         return false;
     }
+   
+    public boolean startMenu() {
+        System.out.println("1. Log in");
+        System.out.println("2. Create a new account");
+        int choice = getUserSelection(2);
+
+        if (choice == 2) {
+            createLogin();
+        }
+        return login();
+
+    }
+
+    public void createLogin() {
+    String id = "";
+    while (true) {
+        System.out.print("Choose a login ID: ");
+        id = keyboardInput.next();
+        if (PasswordManager.accountExists(id)) {
+            System.out.println("That ID is taken. Try another.");
+        } else {
+            break;
+        }
+    }
+
+    String pw = "";
+    while (pw.length() < 4) {
+        System.out.print("Create a password (at least 4 characters): ");
+        pw = keyboardInput.next();
+    }
+
+    PasswordManager.addPassword(id, pw);
+    System.out.println("Account created! Please log in.");
+}
+
+
 
     public void displayOptions() {
         System.out.println("Welcome to the 237 Bank App!");
@@ -336,19 +368,19 @@ public class MainMenu {
     }
 
     public void performWithdraw() {
-    double withdrawAmount = -1;
-    while (withdrawAmount < 0) {
-        System.out.print("How much would you like to withdraw? ");
-        withdrawAmount = keyboardInput.nextDouble();
-    }
+        double withdrawAmount = -1;
+        while (withdrawAmount < 0) {
+            System.out.print("How much would you like to withdraw? ");
+            withdrawAmount = keyboardInput.nextDouble();
+        }
 
-    try {
-        currentAccount.withdraw(withdrawAmount);
-        System.out.println("Withdrawal successful.");
-    } catch (IllegalArgumentException e) {
-        System.out.println("Error: " + e.getMessage());
+        try {
+            currentAccount.withdraw(withdrawAmount);
+            System.out.println("Withdrawal successful.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
-}
 
  
     public void searchTransactionHistoryByType() {
@@ -388,12 +420,10 @@ public class MainMenu {
 
     public static void main(String[] args) {
         MainMenu bankApp = new MainMenu();
-        bankApp.createPassword();  
-        if (bankApp.login()) {
+        if (bankApp.startMenu()) {
             bankApp.run();
+        }
 }
-        bankApp.run();
-    }
 
 }
 

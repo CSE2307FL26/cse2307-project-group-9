@@ -1,0 +1,55 @@
+package main;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Scanner;
+
+public class PasswordManager {
+
+    private static final String FILE_NAME = "passwords.txt";
+    private HashMap<String, String> passwords;   // customer ID -> password
+
+    public PasswordManager() {
+        passwords = new HashMap<>();
+        loadPasswords();
+    }
+
+    // Reads passwords.txt into the map
+    private void loadPasswords() {
+        try (Scanner fileReader = new Scanner(new File(FILE_NAME))) {
+            while (fileReader.hasNextLine()) {
+                String line = fileReader.nextLine().trim();
+                if (line.isEmpty()) continue;
+                String[] parts = line.split(",");
+                if (parts.length == 2) {
+                    passwords.put(parts[0].trim(), parts[1].trim());
+                }
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("No passwords file found. Starting fresh.");
+        }
+    }
+
+    // True if the ID exists and the password matches
+    public boolean checkLogin(String id, String attempt) {
+        String saved = passwords.get(id);
+        return saved != null && saved.equals(attempt);
+    }
+
+    public boolean accountExists(String id) {
+        return passwords.containsKey(id);
+    }
+
+    // Adds a new customer and saves it to the file
+    public void addPassword(String id, String password) {
+        passwords.put(id, password);
+        try (FileWriter writer = new FileWriter(FILE_NAME, true)) {   // true = append
+            writer.write(id + "," + password + "\n");
+        } catch (IOException e) {
+            System.out.println("Error saving password: " + e.getMessage());
+        }
+    }
+}
