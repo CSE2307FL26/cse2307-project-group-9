@@ -30,13 +30,6 @@ public class Customer {
         return newAccount;
     }
 
-    public int getSize() {
-        return size;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
 
     public boolean checkPassword(String attempt) {
         return password != null && password.equals(attempt);
