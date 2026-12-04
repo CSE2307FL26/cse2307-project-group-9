@@ -20,30 +20,6 @@ public class MainMenu {
         this.currentAccount = customer.getAccounts().get(0);
 
     }
-    public void createPassword() {
-        String pw = "";
-        while (pw.length() < 4) {
-            System.out.print("Create a password (at least 4 characters): ");
-            pw = keyboardInput.next();
-        }
-        customer.setPassword(pw);
-        System.out.println("Password set.");
-    }
-    
-    public boolean login() {
-        int attempts = 3;
-        while (attempts > 0) {
-            System.out.print("Enter your password: ");
-            String attempt = keyboardInput.next();
-           if (customer.checkPassword(attempt)) {
-                System.out.println("Login successful.");
-                return true;
-            }
-            attempts--;
-            System.out.println("Incorrect password. Attempts left: " + attempts);
-        }
-        return false;
-    }
 
     public void displayOptions() {
         System.out.println("Welcome to the 237 Bank App!");
@@ -376,6 +352,38 @@ public class MainMenu {
         }
     }  
 
+    public void createPassword() {
+        String pw = "";
+        while (pw.length() < 4) {
+            System.out.print("Create a password (at least 4 characters): ");
+            pw = keyboardInput.next();
+        }
+        customer.setPassword(pw);
+        System.out.println("Password set.");
+    }
+    
+    public boolean login() {
+        int attempts = 3;
+        char noAccount = '#';
+        while (attempts > 0) {
+            System.out.print("Enter your password. If you do not have an account yet, enter '#' to create an account: ");
+            String attempt = keyboardInput.next();
+            char firstChar = attempt.charAt(0);
+           if (customer.checkPassword(attempt)) {
+                System.out.println("Login successful.");
+                return true;
+            } else if (firstChar==noAccount) {
+                createPassword();
+                attempts = 3;
+                continue;
+            }
+            attempts--;
+            System.out.println("Incorrect password. Attempts left: " + attempts);
+        }
+        System.out.println("Failed to enter correct password. Come back again");
+        return false;
+    }
+
 
     public void run() {
         int selection = -1;
@@ -388,7 +396,6 @@ public class MainMenu {
 
     public static void main(String[] args) {
         MainMenu bankApp = new MainMenu();
-        bankApp.createPassword();  
         if (bankApp.login()) {
             bankApp.run();
         }

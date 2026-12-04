@@ -7,7 +7,7 @@ public class Customer {
 
     private List<BankAccount> accounts;
     private int size;
-    private String password;  
+    private String password;   
 
     public Customer() {
         //First accounts ID starts at 0
@@ -82,4 +82,15 @@ public class Customer {
         receiver.deposit(amount);
     }
 
+    public String getPassword() {
+        return password;
+    }
+
+    public int getSize() {
+        return size;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
 }

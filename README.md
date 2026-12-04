@@ -33,9 +33,9 @@ Micaiah Finerson
 #What user stories do you intend to complete next iteration?  
 Imaan- Bank administrator should be able to log into their account  
 Imaan - A bank customer shoul dbe able to login to their account with existing password  
-Anna - Bank customer should be able to log out of account  
-Anna - A bank customer should be able to request a loan and see that on administrator side   
-Micaiah - 8  
+Anna - Bank customer should be able to log out of account
+Anna - A bank should be able to handle multiple customers   
+Micaiah - 8    
 Micaiah - 10    
 
 ## Is there anything that you implemented but doesn't currently work?
