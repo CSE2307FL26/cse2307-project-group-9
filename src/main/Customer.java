@@ -7,7 +7,8 @@ public class Customer {
 
     private List<BankAccount> accounts;
     private int size;
-    
+    private String password;  
+
     public Customer() {
         //First accounts ID starts at 0
         BankAccount userAccount = new BankAccount(0); 
@@ -32,7 +33,6 @@ public class Customer {
     public int getSize() {
         return size;
     }
-    private String password;   // put this at the top with your other fields
 
     public void setPassword(String password) {
         this.password = password;

@@ -146,19 +146,21 @@ public class BankAccountTest {
       @Test
     public void testCheckPassword() {
         BankAccount testAccount= new BankAccount(0);
+        testAccount.setPassword("secret");
         assertTrue(testAccount.checkPassword("secret"));
         assertFalse(testAccount.checkPassword("wrong"));
     }
-      @Test 
-      public void testGetTransactionType() {
+
+    @Test 
+    public void testGetTransactionType() {
         BankAccount testAccount = new BankAccount(0);
         testAccount.deposit(10);
-        List<Transaction> deposits = new ArrayList<>();
-        List<Transaction> withdrawals = new ArrayList<>();
+        List<Transaction> deposits = testAccount.getType("Deposit");
+        List<Transaction> withdrawals = testAccount.getType("Withdrawal");
 
         assertEquals(deposits.size(), 1);
         assertEquals(withdrawals.size(), 0);
-      }
+    }
 
 
 }

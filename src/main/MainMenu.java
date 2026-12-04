@@ -391,8 +391,7 @@ public class MainMenu {
         bankApp.createPassword();  
         if (bankApp.login()) {
             bankApp.run();
-}
-        bankApp.run();
+        }
     }
 
 }
