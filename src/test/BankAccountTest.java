@@ -7,8 +7,11 @@ import main.Customer;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Test;
@@ -138,13 +141,32 @@ public class BankAccountTest {
        assertEquals(50,testAccount.getBalance(),0);
 
       }
+  
+      @Test
+    public void testCheckPassword() {
+        BankAccount testAccount= new BankAccount(0);
+        testAccount.setPassword("secret");
+        assertTrue(testAccount.checkPassword("secret"));
+        assertFalse(testAccount.checkPassword("wrong"));
+    }
+
+    @Test 
+    public void testGetTransactionType() {
+        BankAccount testAccount = new BankAccount(0);
+        testAccount.deposit(10);
+        List<Transaction> deposits = testAccount.getType("Deposit");
+        List<Transaction> withdrawals = testAccount.getType("Withdrawal");
+
+        assertEquals(deposits.size(), 1);
+        assertEquals(withdrawals.size(), 0);
+    }
+
 
    // Administrator and interest payment content below
    
-      @Test
+    @Test
     public void testAddInterestPayment() {
         BankAccount account = new BankAccount(1);
-
         account.deposit(1000);
         account.addInterestPayment(50);
 

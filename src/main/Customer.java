@@ -13,6 +13,8 @@ public class Customer {
     private String password;
 
     // Original constructor
+    private int size;
+
     public Customer() {
         this.username = null;
         this.password = null;
@@ -45,6 +47,7 @@ public class Customer {
 
         accounts = new ArrayList<BankAccount>();
         accounts.add(userAccount);
+        this.size = 1;
     }
 
     // Login functionality
@@ -71,11 +74,13 @@ public class Customer {
 
         accounts.add(newAccount);
 
+        size++;
         return newAccount;
     }
 
-    public int getSize() {
-        return accounts.size();
+
+    public boolean checkPassword(String attempt) {
+        return password != null && password.equals(attempt);
     }
 
     public boolean closeAccount(int accountNumber) {
@@ -90,6 +95,10 @@ public class Customer {
 
         // Remove the account
         accounts.remove(accountNumber);
+        //Remove the account from the bank by setting its status as false
+        accounts.get(accountNumber).setBankStatus(false);
+        accounts.get(accountNumber).setBankAmount(0);
+        size--;
 
         return true;
     }
@@ -122,5 +131,17 @@ public class Customer {
         // Complete transfer
         sender.withdraw(amount);
         receiver.deposit(amount);
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public int getSize() {
+        return size;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }
