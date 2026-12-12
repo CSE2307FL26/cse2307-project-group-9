@@ -1,13 +1,12 @@
 package test;
 
 import main.BankAccount;
-import main.MainMenu;
 import main.Transaction;
 import main.Customer;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,7 +14,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 
 public class BankAccountTest {
 
@@ -142,7 +141,7 @@ public class BankAccountTest {
        assertEquals(50,testAccount.getBalance(),0);
 
       }
-
+  
       @Test
     public void testCheckPassword() {
         BankAccount testAccount= new BankAccount(0);
@@ -161,4 +160,75 @@ public class BankAccountTest {
       }
 
 
+   // Administrator and interest payment content below
+   
+    @Test
+    public void testAddInterestPayment() {
+        BankAccount account = new BankAccount(1);
+        account.deposit(1000);
+        account.addInterestPayment(50);
+
+        assertEquals(1050, account.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testAddInterestToZeroBalance() {
+        BankAccount account = new BankAccount(1);
+
+        account.addInterestPayment(25);
+
+        assertEquals(25, account.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testMultipleInterestPayments() {
+        BankAccount account = new BankAccount(1);
+
+        account.deposit(1000);
+        account.addInterestPayment(25);
+        account.addInterestPayment(15);
+
+        assertEquals(1040, account.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testZeroInterestPayment() {
+        BankAccount account = new BankAccount(1);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            account.addInterestPayment(0);
+        });
+
+        assertEquals(0, account.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testNegativeInterestPayment() {
+        BankAccount account = new BankAccount(1);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            account.addInterestPayment(-50);
+        });
+
+        assertEquals(0, account.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testInterestPaymentTransactionHistory() {
+        BankAccount account = new BankAccount(1);
+
+        account.deposit(1000);
+        account.addInterestPayment(50);
+
+        assertEquals(2, account.getTransactionHistory().size());
+
+        Transaction interestTransaction =
+            account.getTransactionHistory().get(1);
+
+        assertEquals("Interest", interestTransaction.getType());
+        assertEquals(50, interestTransaction.getAmount(), 0.001);
+    }
 }
+
+
+
