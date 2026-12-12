@@ -1,13 +1,14 @@
 
 package main;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
-    private static final int MAX_SELECTION = 9;
+  	private static final int MAX_SELECTION = 11;
 
     private BankAccount currentAccount;
     private Customer customer;
@@ -23,6 +24,7 @@ public class MainMenu {
         this.customer = customer;
         this.keyboardInput = new Scanner(System.in);
         this.currentAccount = customer.getAccounts().get(0);
+
     }
 
     // Customer login functionality
@@ -56,9 +58,8 @@ public class MainMenu {
     }
 
     public void displayOptions() {
-
-        System.out.println("\nWelcome to the 237 Bank App!");
-
+        System.out.println("Welcome to the 237 Bank App!");
+        
         System.out.println("1. Make a deposit");
         System.out.println("2. Exit the app");
         System.out.println("3. See Transaction History");
@@ -68,26 +69,21 @@ public class MainMenu {
         System.out.println("7. Switch Bank Accounts");
         System.out.println("8. Close account");
         System.out.println("9. Transfer money");
+        System.out.println("10. View complete bank history");
+        System.out.println("11. Search Transaction History by Type");
     }
 
     public int getUserSelection(int max) {
-
         int selection = -1;
-
-        while (selection < 1 || selection > max) {
-
+        while(selection < 1 || selection > max) {
             System.out.print("Please make a selection: ");
-
             selection = keyboardInput.nextInt();
         }
-
         return selection;
     }
 
     public void processInput(int selection) {
-
         switch (selection) {
-
             case 1:
                 performDeposit();
                 break;
@@ -123,16 +119,18 @@ public class MainMenu {
             case 9:
                 performTransfer();
                 break;
+            case 10:
+                showCompleteBankingHistory();
+                break;
+            case 11:
+                searchTransactionHistoryByType();
         }
     }
 
-    // Deposit functionality
     public void performDeposit() {
 
         double depositAmount = -1;
-
-        while (depositAmount <= 0) {
-
+        while(depositAmount < 0) {
             System.out.print("How much would you like to deposit: ");
             depositAmount = keyboardInput.nextDouble();
         }
@@ -150,6 +148,7 @@ public class MainMenu {
 
         if (history.size() == 0) {
             System.out.println("No transaction history");
+            return;
         }
 
         for (Transaction t : history) {
@@ -199,19 +198,22 @@ public class MainMenu {
         System.out.println("Which bank account would you like to switch to?");
 
         for (BankAccount a : customer.getAccounts()) {
-            System.out.print("Account: " + a.getAccountId() + "   ");
-        }
-
+            if (a.getStatus()) {
+                System.out.print("Account: " + a.getAccountId() + "   ");
+            }
+        } 
         System.out.println();
 
         int selection = -1;
 
         while (selection < 0 || selection >= customer.getAccounts().size()) {
-
-            System.out.print("Enter account ID: ");
             selection = keyboardInput.nextInt();
-        }
-
+            while (!customer.getAccounts().get(selection).getStatus()) {
+                System.out.print("Enter account ID: ");
+                selection = keyboardInput.nextInt();
+            }
+            
+        } 
         currentAccount = customer.getAccounts().get(selection);
 
         System.out.println("Switched to account " + currentAccount.getAccountId());
@@ -228,22 +230,21 @@ public class MainMenu {
         System.out.println("Which bank account would you like to transfer to?");
 
         for (BankAccount a : customer.getAccounts()) {
-            System.out.print("Account: " + a.getAccountId() + "   ");
-        }
-
+            if (a.getStatus()) {
+                System.out.print("Account: " + a.getAccountId() + "   ");
+            }
+        } 
         System.out.println();
 
         int selection = -1;
 
         while (selection < 0 || selection >= customer.getAccounts().size()) {
-
-            System.out.print(
-                "Enter account ID for account you want to transfer money to: "
-            );
-
             selection = keyboardInput.nextInt();
-        }
-
+            while (!customer.getAccounts().get(selection).getStatus()) {
+                System.out.print("Enter account ID for account you want to transfer money to: ");
+                selection = keyboardInput.nextInt();
+            }
+        } 
         BankAccount receiver = customer.getAccounts().get(selection);
 
         if (currentAccount == null) {
@@ -305,9 +306,20 @@ public class MainMenu {
 
             if (result) {
 
-                System.out.println(
+                System.out.print(
                     "Your account has been successfully closed!"
                 );
+
+                int size = customer.getAccounts().size() - 1;
+                while (size >= 0) {
+                    BankAccount account = customer.getAccounts().get(size);
+                    if (account.getStatus()) {
+                        currentAccount = account;
+                        break;
+                    }
+                    size--;
+                }
+                System.out.println(" You are now in account " + currentAccount.getAccountId());
 
             } else {
 
@@ -320,7 +332,72 @@ public class MainMenu {
         }
     }
 
-    // Withdrawal functionality
+    public void showAccountHistory() {
+        System.out.println("Accounts");
+        System.out.println("--------------------------------");
+
+        for (BankAccount b : customer.getAccounts()) {
+            System.out.print("Account ID: " + b.getAccountId());
+            if (b.getAccountId() == currentAccount.getAccountId()) {
+                System.out.print("   [CURRENT ACCOUNT]");
+            } 
+            System.out.println();
+            System.out.println("Balance: " + b.getBalance());
+            boolean status = b.getStatus();
+            if (status) {
+                System.out.println("Status: Active");
+            } else {
+                System.out.println("Status: Closed");
+            }
+            System.out.println();
+        }
+    }
+
+    public void showCompleteTransactionHistory() {
+        System.out.println("Complete Transaction History");
+        System.out.println("--------------------------------");
+
+        List<Transaction> allTransactions = new ArrayList<>();
+
+        for (BankAccount account : customer.getAccounts()) {
+            allTransactions.addAll(account.getTransactionHistory());
+            
+        }
+
+        //sort transactions by date, regardless of account 
+        allTransactions.sort((t1, t2) -> t2.getDate().compareTo(t1.getDate()));
+
+        if (allTransactions.size() == 0) {
+        System.out.println("No transaction history");
+        }
+
+        for (Transaction t : allTransactions) {
+        String symbol = "";
+        if (t.getType().equals("Deposit")) {
+            symbol = "+$";
+        } else if (t.getType().equals("Withdrawal")) {
+            symbol = "-$";
+        }
+        System.out.println(t.getDate() + " | ID: " + t.getID() + " | " + t.getType() + " | " + symbol + t.getAmount());
+        }
+    } 
+
+    public void showCompleteBankingHistory() {
+        System.out.println("================================");
+        System.out.println("BANKING HISTORY");
+        System.out.println("================================");
+
+        System.out.println();
+        showAccountHistory();
+
+        System.out.println();
+        showCompleteTransactionHistory();
+
+        System.out.println("================================");
+        
+    }
+  
+  // Withdrawal functionality
     public void performWithdraw() {
 
         double withdrawAmount = -1;
@@ -351,22 +428,79 @@ public class MainMenu {
             return;
         }
 
+ 
+    public void searchTransactionHistoryByType() {
+         System.out.println("You are currently in bank account " + currentAccount.getAccountId());
+         System.out.println("What type of transaction are you searching for?");
+         System.out.println("'1' for Deposit, '2' for Withdrawal");
+         int choice = keyboardInput.nextInt();
+         List<Transaction> types;
+         if (choice == 1) {
+            types = currentAccount.getType("Deposit");
+            System.out.println("Deposits");
+         } else if (choice == 2) {
+            types = currentAccount.getType("Withdrawal");
+            System.out.println("Withdrawals:");
+         } else {
+            types = new ArrayList<>();
+         }
+
+         if (types.isEmpty()) {
+            System.out.println("No transactions of this type");
+         } else {
+            for (Transaction t : types) {
+                System.out.println(t.getDate() + " | ID: " + t.getID() + " | " + t.getAmount());
+            }
+        }
+    }  
+
+    public void createPassword() {
+        String pw = "";
+        while (pw.length() < 4) {
+            System.out.print("Create a password (at least 4 characters): ");
+            pw = keyboardInput.next();
+        }
+        customer.setPassword(pw);
+        System.out.println("Password set.");
+    }
+    
+    public boolean login() {
+        int attempts = 3;
+        char noAccount = '#';
+        while (attempts > 0) {
+            System.out.print("Enter your password. If you do not have an account yet, enter '#' to create an account: ");
+            String attempt = keyboardInput.next();
+            char firstChar = attempt.charAt(0);
+           if (customer.checkPassword(attempt)) {
+                System.out.println("Login successful.");
+                return true;
+            } else if (firstChar==noAccount) {
+                createPassword();
+                attempts = 3;
+                continue;
+            }
+            attempts--;
+            System.out.println("Incorrect password. Attempts left: " + attempts);
+        }
+        System.out.println("Failed to enter correct password. Come back again");
+        return false;
+    }
+
+
+    public void run() {
         int selection = -1;
-
-        while (selection != EXIT_SELECTION) {
-
+        while(selection != EXIT_SELECTION) {
             displayOptions();
-
             selection = getUserSelection(MAX_SELECTION);
-
             processInput(selection);
         }
     }
 
     public static void main(String[] args) {
-
         MainMenu bankApp = new MainMenu();
-
-        bankApp.run();
+        if (bankApp.login()) {
+            bankApp.run();
+        }
     }
+
 }
