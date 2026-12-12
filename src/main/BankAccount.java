@@ -1,16 +1,29 @@
 package main;
 
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class BankAccount {
 
     private double balance;
+    private List<Transaction> transactions;
+    private String password;
+    private int ID;
+    private boolean active;
 
-    public BankAccount() {
+    public BankAccount(int accountID) {
         this.balance = 0;
+        transactions = new ArrayList<>();
+        this.ID = accountID;
+        this.active = true;
     }
 
     public void deposit(double amount) {
         if(amount > 0) {
             this.balance += amount;
+            Transaction transaction = new Transaction("Deposit", amount, ID);
+            transactions.add(transaction);
         } else {
             throw new IllegalArgumentException();
         }
@@ -19,4 +32,64 @@ public class BankAccount {
     public double getBalance() {
         return this.balance;
     }
+
+    public void withdraw(double amount) {
+    if (amount < 0) {
+        throw new IllegalArgumentException("amount cannot be negative.");
+    }
+    if (amount > this.balance) {
+        throw new IllegalArgumentException("Insufficient funds.");
+    }
+    this.balance -= amount;
+    Transaction transaction = new Transaction("Withdrawal", amount, ID);
+    transactions.add(transaction);
 }
+
+public void setPassword(String password) {
+    this.password = password;
+}
+
+public boolean checkPassword(String attempt) {
+    return this.password.equals(attempt);
+}
+
+    public List<Transaction> getTransactionHistory() {
+        return transactions;
+    }
+
+    public int getAccountId() {
+        return ID;
+    }
+
+    public boolean getStatus() {
+        return active;
+    }
+
+    public void setBankStatus(boolean status) {
+        active = status;
+    }
+
+    public void setBankAmount(double n) {
+        balance = n;
+    }
+
+    public List<Transaction> getType(String type) {
+        List<Transaction> listType = new ArrayList<>();
+        if (type.equals("Deposit")) {
+            for (Transaction t : transactions) {
+                if (t.getType().equals("Deposit")) {
+                    listType.add(t);
+                }
+            }
+        } else if (type.equals("Withdrawal")) {
+            for (Transaction t : transactions) {
+                if (t.getType().equals("Withdrawal")) {
+                    listType.add(t);
+                }
+            }
+        }
+        return listType;
+    }
+ 
+}
+
