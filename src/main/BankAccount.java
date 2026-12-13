@@ -43,8 +43,7 @@ public void addInterestPayment(double amount) {
     this.balance += amount;
 
     // Record the interest payment
-    Transaction transaction =
-        new Transaction("Interest", amount);
+    Transaction transaction = new Transaction("Interest", amount, ID);
 
     transactions.add(transaction);
 }
@@ -81,7 +80,7 @@ public void addInterestPayment(double amount) {
     }
 
     public boolean checkPassword(String attempt) {
-        return this.password.equals(attempt);
+        return this.password != null && this.password.equals(attempt);
     }
 
     public boolean getStatus() {
@@ -98,17 +97,9 @@ public void addInterestPayment(double amount) {
 
     public List<Transaction> getType(String type) {
         List<Transaction> listType = new ArrayList<>();
-        if (type.equals("Deposit")) {
-            for (Transaction t : transactions) {
-                if (t.getType().equals("Deposit")) {
-                    listType.add(t);
-                }
-            }
-        } else if (type.equals("Withdrawal")) {
-            for (Transaction t : transactions) {
-                if (t.getType().equals("Withdrawal")) {
-                    listType.add(t);
-                }
+        for (Transaction t : transactions) {
+            if (t.getType().equals(type)) {
+                listType.add(t);
             }
         }
         return listType;

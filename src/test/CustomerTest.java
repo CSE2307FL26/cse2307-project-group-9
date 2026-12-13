@@ -4,8 +4,6 @@ package test;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
-import org.junit.Test;
-
 import main.BankAccount;
 import main.Customer;
 
@@ -63,6 +61,9 @@ public class CustomerTest {
         assertThrows(IllegalArgumentException.class, () -> {
             new Customer("", "");
         });
+    }
+
+    @Test
     public void testNewCustomer() {
         Customer customer = new Customer();
 

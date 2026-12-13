@@ -85,19 +85,22 @@ public class Customer {
 
     public boolean closeAccount(int accountNumber) {
 
-        // Find the account
-        BankAccount account = getAccounts().get(accountNumber);
-
         // Check whether the account exists
-        if (account == null) {
+        if (accountNumber < 0 || accountNumber >= accounts.size()) {
             return false;
         }
 
-        // Remove the account
-        accounts.remove(accountNumber);
+        BankAccount account = accounts.get(accountNumber);
+
+        // An account that is already closed cannot be closed again,
+        // and the customer must always keep at least one open account
+        if (!account.getStatus() || size <= 1) {
+            return false;
+        }
+
         //Remove the account from the bank by setting its status as false
-        accounts.get(accountNumber).setBankStatus(false);
-        accounts.get(accountNumber).setBankAmount(0);
+        account.setBankStatus(false);
+        account.setBankAmount(0);
         size--;
 
         return true;
