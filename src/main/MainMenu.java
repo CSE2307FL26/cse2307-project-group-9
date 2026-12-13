@@ -6,7 +6,7 @@ import java.util.Scanner;
 
 public class MainMenu {
 
-    private static final int EXIT_SELECTION = 2;
+    private static final int LOGOUT_SELECTION = 2;
     private static final int MAX_SELECTION = 11;
     private static final int MIN_PASSWORD_LENGTH = 4;
 
@@ -18,7 +18,7 @@ public class MainMenu {
 
     public MainMenu() {
         this(new Customer("customer1", "password123"));
-    }
+    } //default customer login
 
     public MainMenu(Customer customer) {
         this(customer, new Scanner(System.in));
@@ -299,7 +299,7 @@ public class MainMenu {
         System.out.println("\n237 Bank Administrator Menu");
 
         System.out.println("1. Add interest payment");
-        System.out.println("2. Exit administrator menu");
+        System.out.println("2. Log out");
     }
 
     public void runAdministrator() {
@@ -315,7 +315,7 @@ public class MainMenu {
             if (selection == 1) {
                 performAddInterest();
             } else {
-                System.out.println("Exiting administrator menu.");
+                System.out.println("Logged out of the administrator menu.");
             }
         }
     }
@@ -326,7 +326,7 @@ public class MainMenu {
         System.out.println();
         System.out.println("237 Bank Menu (account " + currentAccount.getAccountId() + ")");
         System.out.println("1. Make a deposit");
-        System.out.println("2. Exit the app");
+        System.out.println("2. Log out");
         System.out.println("3. See Transaction History");
         System.out.println("4. Make a withdrawal");
         System.out.println("5. Check current balance");
@@ -354,7 +354,7 @@ public class MainMenu {
                 break;
 
             case 2:
-                System.out.println("Thank you for using 237 Bank!");
+                System.out.println("You have been logged out.");
                 break;
 
             case 3:
@@ -704,7 +704,7 @@ public class MainMenu {
 
     public void runCustomer() {
         int selection = -1;
-        while (selection != EXIT_SELECTION) {
+        while (selection != LOGOUT_SELECTION) {
             displayOptions();
             selection = getUserSelection(MAX_SELECTION);
             processInput(selection);
@@ -715,26 +715,35 @@ public class MainMenu {
 
     public void run() {
 
-        System.out.println("\nWelcome to 237 Bank!");
-        System.out.println("1. Customer Login");
-        System.out.println("2. Administrator Login");
-        System.out.println("3. Create a new customer account");
+        int loginSelection = -1;
 
-        int loginSelection = getUserSelection(3);
+        // Keep returning to the start menu after each log out until the user exits
+        while (loginSelection != 4) {
 
-        if (loginSelection == 3) {
-            // After creating an account, the new customer logs in
-            createCustomerAccount();
-            loginSelection = 1;
-        }
+            System.out.println("\nWelcome to 237 Bank!");
+            System.out.println("1. Customer Login");
+            System.out.println("2. Administrator Login");
+            System.out.println("3. Create a new customer account");
+            System.out.println("4. Exit the app");
 
-        if (loginSelection == 1) {
-            if (customerLogin()) {
-                runCustomer();
-            }
-        } else {
-            if (administratorLogin()) {
-                runAdministrator();
+            loginSelection = getUserSelection(4);
+
+            if (loginSelection == 3) {
+                // After creating an account, the new customer logs in
+                createCustomerAccount();
+                if (customerLogin()) {
+                    runCustomer();
+                }
+            } else if (loginSelection == 1) {
+                if (customerLogin()) {
+                    runCustomer();
+                }
+            } else if (loginSelection == 2) {
+                if (administratorLogin()) {
+                    runAdministrator();
+                }
+            } else {
+                System.out.println("Thank you for using 237 Bank!");
             }
         }
     }
