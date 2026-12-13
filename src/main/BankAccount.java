@@ -29,6 +29,26 @@ public class BankAccount {
         }
     }
 
+
+public void addInterestPayment(double amount) {
+
+    // Interest payment must be positive
+    if (amount <= 0) {
+        throw new IllegalArgumentException(
+            "Interest payment must be greater than zero."
+        );
+    }
+
+    // Add interest to the account balance
+    this.balance += amount;
+
+    // Record the interest payment
+    Transaction transaction = new Transaction("Interest", amount, ID);
+
+    transactions.add(transaction);
+}
+
+
     public double getBalance() {
         return this.balance;
     }
@@ -60,7 +80,7 @@ public class BankAccount {
     }
 
     public boolean checkPassword(String attempt) {
-        return this.password.equals(attempt);
+        return this.password != null && this.password.equals(attempt);
     }
 
     public boolean getStatus() {
@@ -77,17 +97,9 @@ public class BankAccount {
 
     public List<Transaction> getType(String type) {
         List<Transaction> listType = new ArrayList<>();
-        if (type.equals("Deposit")) {
-            for (Transaction t : transactions) {
-                if (t.getType().equals("Deposit")) {
-                    listType.add(t);
-                }
-            }
-        } else if (type.equals("Withdrawal")) {
-            for (Transaction t : transactions) {
-                if (t.getType().equals("Withdrawal")) {
-                    listType.add(t);
-                }
+        for (Transaction t : transactions) {
+            if (t.getType().equals(type)) {
+                listType.add(t);
             }
         }
         return listType;
