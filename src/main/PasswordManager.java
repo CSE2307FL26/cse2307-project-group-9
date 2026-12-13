@@ -6,6 +6,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Scanner;
+import java.util.Set;
 
 public class PasswordManager {
 
@@ -52,4 +53,28 @@ public class PasswordManager {
             System.out.println("Error saving password: " + e.getMessage());
         }
     }
+
+    public Set<String> getAllIds() {
+    return passwords.keySet();
+}
+
+public void removeAccount(String id) {
+    passwords.remove(id);
+    rewriteFile();
+}
+
+public void changePassword(String id, String newPassword) {
+    passwords.put(id, newPassword);
+    rewriteFile();
+}
+
+private void rewriteFile() {
+    try (FileWriter writer = new FileWriter(fileName)) {
+        for (String key : passwords.keySet()) {
+            writer.write(key + "," + passwords.get(key) + "\n");
+        }
+    } catch (IOException e) {
+        System.out.println("Error saving: " + e.getMessage());
+    }
+}
 }

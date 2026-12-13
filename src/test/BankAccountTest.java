@@ -161,4 +161,12 @@ public class BankAccountTest {
       }
 
 
+      @Test
+    public void testWouldOverdraw() {
+        BankAccount account = new BankAccount(0);
+        account.deposit(100);
+        assertTrue(account.wouldOverdraw(150));
+        assertFalse(account.wouldOverdraw(50));
+    }
+
 }
