@@ -15,24 +15,21 @@ Micaiah Finerson
 5. A bank customer should be able to create an additional account with the bank. (Anna)
 6. A bank customer should be able to close an existing account. (Micaiah)
 7. A bank customer should be able to transfer money from one account to another. (Micaiah) 
-8. A bank adminstrator should be able to collect fees from existing accounts when necessary.
-9. A bank adminstrator should be able to add an interest payment to an existing account when necessary.
-10. A user should be able to create a password and log into their account
-11. A bank customer should be able to view their entire bank history and information
-12. A bank customer should be able to search their transaction history by transaction type.
+8. A bank adminstrator should be able to collect fees from existing accounts when necessary. (Micaiah) 
+9. A bank adminstrator should be able to add an interest payment to an existing account when necessary. (Micaiah) 
+10. A user should be able to create a password and log into their account (Imaan)
+11. A bank customer should be able to view their entire bank history and information (Anna)
+12. A bank customer should be able to search their transaction history by transaction type. (Anna)
+13. Bank administrator should be able to log into their account (Micaiah)
+14. Bank customer should be able to log out of account (Anna)
+15. A bank should be able to handle multiple customers (Anna)
 
 ## What user stories were completed this iteration 
 
-## What user stories do you intend to complete next iteration?
-1. A user should be able to create a password and log into their account
-2. A bank customer should be able to view their entire bank history and information
-3. A bank customer should be able to search their transaction history by transaction type.
-4. A bank customer should be able to login into their account
-5. A bank administrator should be able to add an interest payment to an existing account when necessary
-
 #What user stories do you intend to complete next iteration?  
-Imaan- Bank administrator should be able to log into their account  (will have to come up with something different as this has been implemented now)
-Imaan - A bank customer shoul dbe able to login to their account with existing password   (will have to come up with something different as this has been implemented now)
+Imaan- User should be able to make a low-balance warning system if a withdrawal or transfer leaves less than X amount in their bank
+Imaan - User should be able to change their password  
+Imaan - User should be able to change their username 
 Anna - Bank customer should be able to log out of account
 Anna - A bank should be able to handle multiple customers   
 Micaiah - 8    
