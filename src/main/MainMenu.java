@@ -8,9 +8,11 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int MAX_SELECTION = 11;
+    private static final int MIN_PASSWORD_LENGTH = 4;
 
     private BankAccount currentAccount;
     private Customer customer;
+    private List<Customer> customers;
     private Scanner keyboardInput;
     private Administrator administrator;
 
@@ -19,12 +21,20 @@ public class MainMenu {
     }
 
     public MainMenu(Customer customer) {
+        this(customer, new Scanner(System.in));
+    }
 
-        // Use the customer passed into the constructor or administrator
+    // Lets tests supply their own input instead of the keyboard
+    public MainMenu(Customer customer, Scanner keyboardInput) {
+
+        // The bank starts with the customer passed into the constructor
+        this.customers = new ArrayList<>();
+        this.customers.add(customer);
+
         this.customer = customer;
         this.administrator = new Administrator("admin1", "admin123");
 
-        this.keyboardInput = new Scanner(System.in);
+        this.keyboardInput = keyboardInput;
         this.currentAccount = customer.getAccounts().get(0);
     }
 
@@ -100,7 +110,27 @@ public class MainMenu {
         }
     }
 
-    // ---------- Login ----------
+    // Returns the customer with this username, or null if there is none
+    public Customer findCustomer(String username) {
+        for (Customer c : customers) {
+            if (c.getUsername() != null && c.getUsername().equals(username)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    // Returns the customer's first open account
+    private BankAccount firstOpenAccount(Customer owner) {
+        for (BankAccount a : owner.getAccounts()) {
+            if (a.getStatus()) {
+                return a;
+            }
+        }
+        return null;
+    }
+
+    // ---------- Login and account creation ----------
 
     // Customer login functionality
     public boolean customerLogin() {
@@ -115,10 +145,15 @@ public class MainMenu {
             System.out.print("Enter password: ");
             String password = readWord();
 
-            if (customer.login(username, password)) {
+            Customer found = findCustomer(username);
+
+            if (found != null && found.login(username, password)) {
+
+                customer = found;
+                currentAccount = firstOpenAccount(customer);
 
                 System.out.println("Login successful!");
-                System.out.println("Welcome to 237 Bank!");
+                System.out.println("Welcome to 237 Bank, " + username + "!");
 
                 return true;
             }
@@ -130,6 +165,33 @@ public class MainMenu {
         System.out.println("Too many failed login attempts.");
 
         return false;
+    }
+
+    // Creates a new customer with their own username and password
+    public Customer createCustomerAccount() {
+
+        String username;
+        while (true) {
+            System.out.print("Choose a username: ");
+            username = readWord();
+            if (findCustomer(username) == null) {
+                break;
+            }
+            System.out.println("That username is already taken.");
+        }
+
+        String password = "";
+        while (password.length() < MIN_PASSWORD_LENGTH) {
+            System.out.print("Create a password (at least " + MIN_PASSWORD_LENGTH + " characters): ");
+            password = readWord();
+        }
+
+        Customer newCustomer = new Customer(username, password);
+        customers.add(newCustomer);
+
+        System.out.println("Account created! Please log in as " + username + ".");
+
+        return newCustomer;
     }
 
     // Administrator login functionality
@@ -166,10 +228,19 @@ public class MainMenu {
 
     public void performAddInterest() {
 
-        // Display the customer's open accounts
+        // Ask which customer the interest is for
+        System.out.print("\nEnter the customer's username: ");
+        Customer owner = findCustomer(readWord());
+
+        if (owner == null) {
+            System.out.println("Customer not found.");
+            return;
+        }
+
+        // Display that customer's open accounts
         System.out.println("\nOpen bank accounts:");
 
-        for (BankAccount account : customer.getAccounts()) {
+        for (BankAccount account : owner.getAccounts()) {
             if (account.getStatus()) {
                 System.out.println(
                     "Account ID: " + account.getAccountId() +
@@ -186,7 +257,7 @@ public class MainMenu {
         // Find the selected account (closed accounts cannot receive interest)
         BankAccount selectedAccount = null;
 
-        for (BankAccount account : customer.getAccounts()) {
+        for (BankAccount account : owner.getAccounts()) {
 
             if (account.getAccountId() == accountID && account.getStatus()) {
                 selectedAccount = account;
@@ -647,8 +718,15 @@ public class MainMenu {
         System.out.println("\nWelcome to 237 Bank!");
         System.out.println("1. Customer Login");
         System.out.println("2. Administrator Login");
+        System.out.println("3. Create a new customer account");
 
-        int loginSelection = getUserSelection(2);
+        int loginSelection = getUserSelection(3);
+
+        if (loginSelection == 3) {
+            // After creating an account, the new customer logs in
+            createCustomerAccount();
+            loginSelection = 1;
+        }
 
         if (loginSelection == 1) {
             if (customerLogin()) {
