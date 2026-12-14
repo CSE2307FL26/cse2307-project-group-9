@@ -20,17 +20,17 @@ Micaiah Finerson
 10. A user should be able to create a password and log into their account (Imaan)
 11. A bank customer should be able to view their entire bank history and information (Anna)
 12. A bank customer should be able to search their transaction history by transaction type. (Anna)
-13. Bank administrator should be able to log into their account (Micaiah)
+13. Bank administrator should be able to log into their account. User: admin1. Password: admin123. (Micaiah)
 14. Bank customer should be able to log out of account (Anna)
-15. A bank should be able to handle multiple customers (Anna)
+15. A bank should be able to make multiple customers accounts (Anna)
 
 ## What user stories were completed this iteration 
 
 #What user stories do you intend to complete next iteration?  
-Imaan- User should be able to make a low-balance warning system if a withdrawal or transfer leaves less than X amount in their bank
-Imaan - User should be able to change their password  
-Imaan - User should be able to change their username 
-Anna - Bank customer should be able to log out of account
+Imaan- User should be able to make a low-balance warning system if a withdrawal or transfer leaves less than X amount in their bank  
+Imaan - User should be able to change their password    
+Imaan - User should be able to change their username   
+Anna - Bank customer should be able to log out of account  
 Anna - A bank should be able to handle multiple customers   
 Micaiah - 8    
 Micaiah - 10    
