@@ -5,7 +5,8 @@ import java.util.Scanner;
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
-    private static final int MAX_SELECTION = 11;
+    private static final int MAX_SELECTION = 12;
+
 
     private Customer customer;
     private Scanner keyboardInput;
@@ -14,15 +15,13 @@ public class MainMenu {
     private String loggedInId;
     private SettingsMenu settingsMenu;
 
-    public MainMenu() {
-        this.settingsMenu = new SettingsMenu(passwordManager, keyboardInput);
-        this.customer = new Customer();
-        this.keyboardInput = new Scanner(System.in);
-        this.passwordManager = new PasswordManager();
-        this.actions = new AccountActions(customer, keyboardInput);
-
-        
-    }
+  public MainMenu() {
+    this.customer = new Customer();
+    this.keyboardInput = new Scanner(System.in);
+    this.passwordManager = new PasswordManager();
+    this.actions = new AccountActions(customer, keyboardInput);
+    this.settingsMenu = new SettingsMenu(passwordManager, keyboardInput);
+}
 
     public boolean startMenu() {
         System.out.println("1. Log in");
@@ -89,6 +88,7 @@ public class MainMenu {
         System.out.println("9. Transfer money");
         System.out.println("10. View complete bank history");
         System.out.println("11. Search Transaction History by Type");
+        System.out.println("12. Change password");
     }
 
     public int getUserSelection(int max) {
@@ -113,6 +113,7 @@ public class MainMenu {
             case 9:  actions.performTransfer(); break;
             case 10: actions.showCompleteBankingHistory(); break;
             case 11: actions.searchTransactionHistoryByType(); break;
+            case 12: settingsMenu.changePassword(loggedInId); break;
         }
     }
 

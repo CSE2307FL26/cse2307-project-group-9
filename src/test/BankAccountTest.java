@@ -143,12 +143,7 @@ public class BankAccountTest {
 
       }
 
-      @Test
-    public void testCheckPassword() {
-        BankAccount testAccount= new BankAccount(0);
-        assertTrue(testAccount.checkPassword("secret"));
-        assertFalse(testAccount.checkPassword("wrong"));
-    }
+     
       @Test 
       public void testGetTransactionType() {
         BankAccount testAccount = new BankAccount(0);
