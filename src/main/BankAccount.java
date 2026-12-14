@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BankAccount {
-
     private double balance;
     private List<Transaction> transactions;
     private int ID;

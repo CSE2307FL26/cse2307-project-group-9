@@ -10,17 +10,22 @@ import java.util.Set;
 
 public class PasswordManager {
 
-    private static final String FILE_NAME = "passwords.txt";
+    private String fileName;
     private HashMap<String, String> passwords;   // customer ID -> password
 
     public PasswordManager() {
-        passwords = new HashMap<>();
+        this("passwords.txt");
+    }
+
+    public PasswordManager(String fileName) {
+        this.fileName = fileName;
+        this.passwords = new HashMap<>();
         loadPasswords();
     }
 
-    // Reads passwords.txt into the map
+    
     private void loadPasswords() {
-        try (Scanner fileReader = new Scanner(new File(FILE_NAME))) {
+        try (Scanner fileReader = new Scanner(new File(fileName))) {
             while (fileReader.hasNextLine()) {
                 String line = fileReader.nextLine().trim();
                 if (line.isEmpty()) continue;
@@ -44,10 +49,10 @@ public class PasswordManager {
         return passwords.containsKey(id);
     }
 
-    // Adds a new customer and saves it to the file
+    
     public void addPassword(String id, String password) {
         passwords.put(id, password);
-        try (FileWriter writer = new FileWriter(FILE_NAME, true)) {   // true = append
+        try (FileWriter writer = new FileWriter(fileName, true)) {   // true = append
             writer.write(id + "," + password + "\n");
         } catch (IOException e) {
             System.out.println("Error saving password: " + e.getMessage());
@@ -55,26 +60,31 @@ public class PasswordManager {
     }
 
     public Set<String> getAllIds() {
-    return passwords.keySet();
-}
-
-public void removeAccount(String id) {
-    passwords.remove(id);
-    rewriteFile();
-}
-
-public void changePassword(String id, String newPassword) {
-    passwords.put(id, newPassword);
-    rewriteFile();
-}
-
-private void rewriteFile() {
-    try (FileWriter writer = new FileWriter(fileName)) {
-        for (String key : passwords.keySet()) {
-            writer.write(key + "," + passwords.get(key) + "\n");
-        }
-    } catch (IOException e) {
-        System.out.println("Error saving: " + e.getMessage());
+        return passwords.keySet();
     }
-}
+
+    public void removeAccount(String id) {
+        passwords.remove(id);
+        rewriteFile();
+    }
+
+    public void changePassword(String id, String newPassword) {
+        passwords.put(id, newPassword);
+        rewriteFile();
+    }
+
+    // Overwrites the whole file with the current map
+    private void rewriteFile() {
+        try (FileWriter writer = new FileWriter(fileName)) {
+            for (String key : passwords.keySet()) {
+                writer.write(key + "," + passwords.get(key) + "\n");
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving: " + e.getMessage());
+        }
+       
+        
+    }
+    
+   
 }

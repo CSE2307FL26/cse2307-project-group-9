@@ -11,12 +11,17 @@ public class MainMenu {
     private Scanner keyboardInput;
     private PasswordManager passwordManager;
     private AccountActions actions;
+    private String loggedInId;
+    private SettingsMenu settingsMenu;
 
     public MainMenu() {
+        this.settingsMenu = new SettingsMenu(passwordManager, keyboardInput);
         this.customer = new Customer();
         this.keyboardInput = new Scanner(System.in);
         this.passwordManager = new PasswordManager();
         this.actions = new AccountActions(customer, keyboardInput);
+
+        
     }
 
     public boolean startMenu() {
@@ -29,20 +34,21 @@ public class MainMenu {
     }
 
     public boolean login() {
-        System.out.print("Enter your customer ID: ");
-        String id = keyboardInput.next();
-        int attempts = 3;
-        while (attempts > 0) {
-            System.out.print("Enter your password: ");
-            if (passwordManager.checkLogin(id, keyboardInput.next())) {
-                System.out.println("Login successful.");
-                return true;
-            }
-            attempts--;
-            System.out.println("Incorrect ID or password. Attempts left: " + attempts);
+    System.out.print("Enter your customer ID: ");
+    String id = keyboardInput.next();
+    int attempts = 3;
+    while (attempts > 0) {
+        System.out.print("Enter your password: ");
+        if (passwordManager.checkLogin(id, keyboardInput.next())) {
+            loggedInId = id;
+            System.out.println("Login successful.");
+            return true;
         }
-        return false;
+        attempts--;
+        System.out.println("Incorrect ID or password. Attempts left: " + attempts);
     }
+    return false;
+}
 
     public void createLogin() {
         String id = askForNewId();
