@@ -5,7 +5,7 @@ import java.util.Scanner;
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
-    private static final int MAX_SELECTION = 12;
+    private static final int MAX_SELECTION = 13;
 
 
     private Customer customer;
@@ -89,6 +89,7 @@ public class MainMenu {
         System.out.println("10. View complete bank history");
         System.out.println("11. Search Transaction History by Type");
         System.out.println("12. Change password");
+        System.out.println("13. Change username");
     }
 
     public int getUserSelection(int max) {
@@ -114,6 +115,7 @@ public class MainMenu {
             case 10: actions.showCompleteBankingHistory(); break;
             case 11: actions.searchTransactionHistoryByType(); break;
             case 12: settingsMenu.changePassword(loggedInId); break;
+            case 13: loggedInId = settingsMenu.changeUsername(loggedInId); break;
         }
     }
 

@@ -24,5 +24,15 @@ public class SettingsMenu {
     }
     passwordManager.changePassword(id, newPw);
     System.out.println("Password changed.");
-}
+    }
+    public String changeUsername(String currentId) {
+        System.out.print("Enter new username: ");
+        String newId = keyboardInput.next();
+        if (passwordManager.changeId(currentId, newId)) {
+            System.out.println("Username changed to " + newId);
+            return newId;
+        }
+        System.out.println("That username is taken. No changes made.");
+        return currentId;
+    }
 }

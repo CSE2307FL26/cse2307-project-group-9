@@ -23,4 +23,22 @@ public class PasswordManagerTest {
         assertTrue(pm.checkLogin("alice", "new1"));
         assertFalse(pm.checkLogin("alice", "old1"));
     }
+
+    @Test
+public void testChangeId() throws IOException {
+    PasswordManager pm = makeManager();
+    pm.addPassword("alice", "pass1");
+    assertTrue(pm.changeId("alice", "alice2"));
+    assertTrue(pm.checkLogin("alice2", "pass1"));
+    assertFalse(pm.accountExists("alice"));
+}
+
+@Test
+public void testChangeIdTaken() throws IOException {
+    PasswordManager pm = makeManager();
+    pm.addPassword("alice", "pass1");
+    pm.addPassword("bob", "pass2");
+    assertFalse(pm.changeId("alice", "bob"));
+    assertTrue(pm.checkLogin("alice", "pass1"));   // alice unchanged
+}
 }

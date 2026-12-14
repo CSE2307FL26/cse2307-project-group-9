@@ -39,7 +39,6 @@ public class PasswordManager {
         }
     }
 
-    // True if the ID exists and the password matches
     public boolean checkLogin(String id, String attempt) {
         String saved = passwords.get(id);
         return saved != null && saved.equals(attempt);
@@ -73,7 +72,15 @@ public class PasswordManager {
         rewriteFile();
     }
 
-    // Overwrites the whole file with the current map
+    public boolean changeId(String oldId, String newId) {
+        if (!accountExists(oldId) || accountExists(newId)) {
+            return false;
+        }
+        passwords.put(newId, passwords.remove(oldId));
+        rewriteFile();
+        return true;
+    }
+    
     private void rewriteFile() {
         try (FileWriter writer = new FileWriter(fileName)) {
             for (String key : passwords.keySet()) {
@@ -83,6 +90,7 @@ public class PasswordManager {
             System.out.println("Error saving: " + e.getMessage());
         }
        
+
         
     }
     
