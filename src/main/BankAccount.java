@@ -24,16 +24,16 @@ public class BankAccount {
         transactions.add(new Transaction("Deposit", amount, ID));
     }
 
-    public void withdraw(double amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Amount cannot be negative.");
-        }
-        if (wouldOverdraw(amount)) {
-            throw new IllegalArgumentException("Insufficient funds.");
-        }
-        this.balance -= amount;
-        transactions.add(new Transaction("Withdrawal", amount, ID));
+   public void withdraw(double amount) {
+    if (amount <= 0) {
+        throw new IllegalArgumentException("Withdrawal amount must be positive.");
     }
+    if (wouldOverdraw(amount)) {
+        throw new IllegalArgumentException("Insufficient funds.");
+    }
+    this.balance -= amount;
+    transactions.add(new Transaction("Withdrawal", amount, ID));
+}
 
     public boolean wouldOverdraw(double amount) {
         return amount > balance;
