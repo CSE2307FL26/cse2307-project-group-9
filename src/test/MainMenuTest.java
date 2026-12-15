@@ -227,4 +227,18 @@ public class MainMenuTest {
         assertTrue(result.contains("Thank you for using 237 Bank!"));
         assertFalse(result.contains("Login successful!"));
     }
+
+    @Test
+    public void testFrozenAccountBlocksWithdrawalUntilUnfrozen() {
+        customer.getAccounts().get(0).deposit(100);
+        String result = runWithInput(
+            "2\nadmin1\nadmin123\n4\ncustomer1\n0\n2\n" +   // admin freezes account 0
+            "1\ncustomer1\npassword123\n4\n2\n" +             // customer tries to withdraw
+            "2\nadmin1\nadmin123\n5\ncustomer1\n0\n2\n" +   // admin unfreezes it
+            "1\ncustomer1\npassword123\n4\n30\n2\n" +        // withdrawal works now
+            "4\n");
+
+        assertTrue(result.contains("is frozen by the bank, so you cannot withdraw money."));
+        assertEquals(70.0, customer.getAccounts().get(0).getBalance(), 0.001);
+    }
 }

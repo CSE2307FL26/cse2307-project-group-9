@@ -10,6 +10,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import main.Administrator;
 import main.BankAccount;
 import main.Customer;
 import main.HistoryMenu;
@@ -113,5 +114,14 @@ public class HistoryMenuTest {
         String result = output.toString();
         assertTrue(result.contains("+$10.00"));
         assertTrue(result.contains("+$20.00"));
+    }
+
+    @Test
+    public void testAccountHistoryShowsFrozenAccount() {
+        new Administrator("admin1", "admin123").freezeAccount(account);
+
+        historyWithInput("").showAccountHistory(account);
+
+        assertTrue(output.toString().contains("Status: Frozen"));
     }
 }

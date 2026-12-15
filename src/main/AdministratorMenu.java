@@ -1,12 +1,12 @@
 package main;
 
 // The administrator's side of the app: logging in, adding interest
-// payments and collecting fees from customers' accounts.
+// payments, collecting fees, and freezing or unfreezing customers' accounts.
 public class AdministratorMenu {
 
     private static final int MAX_ATTEMPTS = 3;
     private static final int LOGOUT_SELECTION = 2;
-    private static final int MAX_SELECTION = 3;
+    private static final int MAX_SELECTION = 5;
 
     private Administrator administrator;
     private Bank bank;
@@ -44,10 +44,11 @@ public class AdministratorMenu {
             displayOptions();
             selection = input.readChoice("Please make a selection: ", MAX_SELECTION);
 
-            if (selection == 1) {
-                performAddInterest();
-            } else if (selection == 3) {
-                performCollectFee();
+            switch (selection) {
+                case 1: performAddInterest(); break;
+                case 3: performCollectFee(); break;
+                case 4: performFreezeAccount(); break;
+                case 5: performUnfreezeAccount(); break;
             }
         }
         System.out.println("Logged out of the administrator menu.");
@@ -58,6 +59,8 @@ public class AdministratorMenu {
         System.out.println("1. Add interest payment");
         System.out.println("2. Log out");
         System.out.println("3. Collect account fee");
+        System.out.println("4. Freeze bank account");
+        System.out.println("5. Unfreeze bank account");
     }
 
     public void performAddInterest() {
@@ -96,6 +99,34 @@ public class AdministratorMenu {
         }
     }
 
+    // A frozen account stays open, but the customer cannot withdraw,
+    // transfer money out of it, or close it
+    public void performFreezeAccount() {
+        BankAccount account = chooseCustomerAccount();
+        if (account == null) {
+            return;
+        }
+        if (account.isFrozen()) {
+            System.out.println("Account is already frozen.");
+            return;
+        }
+        administrator.freezeAccount(account);
+        System.out.println("Account " + account.getAccountId() + " successfully frozen!");
+    }
+
+    public void performUnfreezeAccount() {
+        BankAccount account = chooseCustomerAccount();
+        if (account == null) {
+            return;
+        }
+        if (!account.isFrozen()) {
+            System.out.println("Account is not frozen.");
+            return;
+        }
+        administrator.unfreezeAccount(account);
+        System.out.println("Account " + account.getAccountId() + " successfully unfrozen!");
+    }
+
     // Asks for a customer and one of their open accounts.
     // Returns null (after saying why) if either cannot be found.
     private BankAccount chooseCustomerAccount() {
@@ -121,7 +152,8 @@ public class AdministratorMenu {
         System.out.println("\nOpen bank accounts:");
         for (BankAccount account : owner.getOpenAccountsExcept(null)) {
             System.out.println("Account ID: " + account.getAccountId() +
-                " | Balance: $" + String.format("%.2f", account.getBalance()));
+                " | Balance: $" + String.format("%.2f", account.getBalance()) +
+                (account.isFrozen() ? " | Frozen" : ""));
         }
     }
 

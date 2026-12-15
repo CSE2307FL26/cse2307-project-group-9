@@ -124,4 +124,53 @@ public class AdministratorMenuTest {
         assertEquals(105.0, account.getBalance(), 0.001);
         assertTrue(output.toString().contains("Logged out of the administrator menu."));
     }
+
+    // ---------- Freezing accounts ----------
+
+    @Test
+    public void testFreezeAccount() {
+        menuWithInput("customer1\n0\n").performFreezeAccount();
+
+        assertTrue(account.isFrozen());
+        assertTrue(output.toString().contains("Account 0 successfully frozen!"));
+    }
+
+    @Test
+    public void testFreezeAlreadyFrozenAccount() {
+        menuWithInput("customer1\n0\n").performFreezeAccount();
+        output.reset();
+        menuWithInput("customer1\n0\n").performFreezeAccount();
+
+        assertTrue(account.isFrozen());
+        assertTrue(output.toString().contains("Account is already frozen."));
+    }
+
+    @Test
+    public void testUnfreezeAccount() {
+        AdministratorMenu menu = menuWithInput("customer1\n0\ncustomer1\n0\n");
+        menu.performFreezeAccount();
+        menu.performUnfreezeAccount();
+
+        assertFalse(account.isFrozen());
+        assertTrue(output.toString().contains("Account 0 successfully unfrozen!"));
+    }
+
+    @Test
+    public void testUnfreezeAccountThatIsNotFrozen() {
+        menuWithInput("customer1\n0\n").performUnfreezeAccount();
+
+        assertTrue(output.toString().contains("Account is not frozen."));
+    }
+
+    @Test
+    public void testFreezeAndUnfreezeFromMenu() {
+        menuWithInput("4\ncustomer1\n0\n5\ncustomer1\n0\n2\n").run();
+
+        String result = output.toString();
+        assertTrue(result.contains("4. Freeze bank account"));
+        assertTrue(result.contains("5. Unfreeze bank account"));
+        assertTrue(result.contains("successfully frozen!"));
+        assertTrue(result.contains("successfully unfrozen!"));
+        assertFalse(account.isFrozen());
+    }
 }

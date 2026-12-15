@@ -1,5 +1,6 @@
 package test;
 
+import main.Administrator;
 import main.BankAccount;
 import main.Transaction;
 
@@ -276,5 +277,46 @@ public class BankAccountTest {
         BankAccount second = new BankAccount(1);
         first.setLowBalanceLimit(50);
         assertFalse(second.hasLowBalanceWarning());
+    }
+
+    // ---------- Frozen accounts ----------
+
+    @Test
+    public void testNewAccountIsNotFrozen() {
+        assertFalse(new BankAccount(0).isFrozen());
+    }
+
+    @Test
+    public void testWithdrawalFromFrozenAccount() {
+        BankAccount account = new BankAccount(1);
+        account.deposit(100);
+        new Administrator("admin1", "admin123").freezeAccount(account);
+
+        assertThrows(IllegalArgumentException.class, () -> account.withdraw(50));
+        assertEquals(100, account.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testDepositIntoFrozenAccount() {
+        BankAccount account = new BankAccount(1);
+        new Administrator("admin1", "admin123").freezeAccount(account);
+
+        account.deposit(100);
+
+        assertEquals(100, account.getBalance(), 0.001);
+        assertTrue(account.isFrozen());
+    }
+
+    @Test
+    public void testWithdrawalAfterUnfreezing() {
+        Administrator admin = new Administrator("admin1", "admin123");
+        BankAccount account = new BankAccount(1);
+        account.deposit(100);
+
+        admin.freezeAccount(account);
+        admin.unfreezeAccount(account);
+        account.withdraw(50);
+
+        assertEquals(50, account.getBalance(), 0.001);
     }
 }

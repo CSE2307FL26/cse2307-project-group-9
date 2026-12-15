@@ -10,6 +10,7 @@ public class BankAccount {
     private List<Transaction> transactions;
     private int ID;
     private boolean active;
+    private boolean frozen;           // set by the administrator
     private double lowBalanceLimit;   // 0 means the warning is off
 
     public BankAccount(int accountID) {
@@ -17,6 +18,7 @@ public class BankAccount {
         transactions = new ArrayList<>();
         this.ID = accountID;
         this.active = true;
+        this.frozen = false;
         this.lowBalanceLimit = 0;
     }
 
@@ -81,16 +83,19 @@ public void deductFee(double amount) {
     }
 
     public void withdraw(double amount) {
-    if (amount <= 0) {
-        throw new IllegalArgumentException("Withdrawal amount must be positive.");
+        if (frozen) {
+            throw new IllegalArgumentException("Cannot withdraw from a frozen account.");
+        }
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Withdrawal amount must be positive.");
+        }
+        if (wouldOverdraw(amount)) {
+            throw new IllegalArgumentException("Insufficient funds.");
+        }
+        this.balance -= amount;
+        Transaction transaction = new Transaction("Withdrawal", amount, ID);
+        transactions.add(transaction);
     }
-    if (wouldOverdraw(amount)) {
-        throw new IllegalArgumentException("Insufficient funds.");
-    }
-    this.balance -= amount;
-    Transaction transaction = new Transaction("Withdrawal", amount, ID);
-    transactions.add(transaction);
-}
 
     // True if taking out this amount would leave a negative balance
     public boolean wouldOverdraw(double amount) {
@@ -133,6 +138,19 @@ public void deductFee(double amount) {
 
     public boolean getStatus() {
         return active;
+    }
+
+    // A frozen account stays open, but money cannot be taken out of it
+    public boolean isFrozen() {
+        return frozen;
+    }
+
+    // Only the administrator freezes accounts (see Administrator)
+    void setFrozen(boolean frozen) {
+        if (!active) {
+            throw new IllegalArgumentException("Cannot change the status of a closed account.");
+        }
+        this.frozen = frozen;
     }
 
     public void setBankStatus(boolean status) {

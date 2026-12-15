@@ -76,13 +76,13 @@ public class Customer {
 
 
     // Closes an account. Returns false if the account does not exist, is
-    // already closed, or is the customer's only open account.
+    // already closed, is frozen, or is the customer's only open account.
     public boolean closeAccount(int accountNumber) {
         if (accountNumber < 0 || accountNumber >= accounts.size()) {
             return false;
         }
         BankAccount account = accounts.get(accountNumber);
-        if (!account.getStatus() || size <= 1) {
+        if (!account.getStatus() || account.isFrozen() || size <= 1) {
             return false;
         }
 
@@ -108,6 +108,9 @@ public class Customer {
     public void transfer(BankAccount sender, BankAccount receiver, double amount) {
         if (sender == receiver) {
             throw new IllegalArgumentException("Cannot transfer to the same account");
+        }
+        if (sender.isFrozen()) {
+            throw new IllegalArgumentException("Cannot transfer money from a frozen account");
         }
         if (amount <= 0) {
             throw new IllegalArgumentException("Transfer amount must be positive");

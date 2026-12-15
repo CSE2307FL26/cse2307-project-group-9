@@ -38,6 +38,9 @@ public class AccountActions {
     }
 
     public void performWithdraw() {
+        if (refuseIfFrozen("withdraw money")) {
+            return;
+        }
         double amount = input.readPositiveAmount("How much would you like to withdraw? ");
 
         // Warn the customer instead of letting the account go negative
@@ -55,6 +58,9 @@ public class AccountActions {
     }
 
     public void performTransfer() {
+        if (refuseIfFrozen("transfer money out of it")) {
+            return;
+        }
         System.out.println("You are currently in bank account " + currentAccount.getAccountId());
         System.out.println("Which bank account would you like to transfer to?");
         BankAccount receiver = chooseOpenAccount(currentAccount,
@@ -114,8 +120,7 @@ public class AccountActions {
 
     public void performCloseAccount() {
         System.out.println("You are currently in bank account " + currentAccount.getAccountId());
-        if (customer.getSize() <= 1) {
-            System.out.println("You cannot close your only open account.");
+        if (!canCloseCurrentAccount()) {
             return;
         }
         if (!input.readYes("Are you sure you want to close account " +
@@ -130,6 +135,15 @@ public class AccountActions {
         currentAccount = nextAccount;
         System.out.println("Your account has been successfully closed! You are now in account " +
             currentAccount.getAccountId());
+    }
+
+    // An account cannot be closed if it is the only open one or is frozen
+    private boolean canCloseCurrentAccount() {
+        if (customer.getSize() <= 1) {
+            System.out.println("You cannot close your only open account.");
+            return false;
+        }
+        return !refuseIfFrozen("close it");
     }
 
     // Moves any money left in a closing account so it is not lost.
@@ -151,6 +165,17 @@ public class AccountActions {
     }
 
     // ---------- Helpers ----------
+
+    // The administrator can freeze an account. Returns true (after telling
+    // the customer) if the current account is frozen.
+    private boolean refuseIfFrozen(String action) {
+        if (!currentAccount.isFrozen()) {
+            return false;
+        }
+        System.out.println("Account " + currentAccount.getAccountId() +
+            " is frozen by the bank, so you cannot " + action + ".");
+        return true;
+    }
 
     // Lists the customer's open accounts (leaving one out) and returns the one
     // the user picks, or null if there are no other open accounts

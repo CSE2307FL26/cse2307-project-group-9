@@ -3,6 +3,7 @@ package test;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
+import main.Administrator;
 import main.BankAccount;
 import main.Customer;
 
@@ -251,5 +252,60 @@ public class CustomerTest {
         });
 
         assertEquals(1000.00, account1.getBalance(), 0.001);
+    }
+
+    // ---------- Frozen accounts ----------
+
+    @Test
+    public void testCannotCloseFrozenAccount() {
+        Customer customer = new Customer();
+        BankAccount second = customer.openAccount();
+        second.deposit(100);
+        new Administrator("admin1", "admin123").freezeAccount(second);
+
+        assertFalse(customer.closeAccount(1));
+        assertTrue(second.getStatus());
+        assertEquals(100, second.getBalance(), 0.001);
+        assertEquals(2, customer.getSize());
+    }
+
+    @Test
+    public void testCloseAccountAfterUnfreezing() {
+        Administrator admin = new Administrator("admin1", "admin123");
+        Customer customer = new Customer();
+        BankAccount second = customer.openAccount();
+
+        admin.freezeAccount(second);
+        admin.unfreezeAccount(second);
+
+        assertTrue(customer.closeAccount(1));
+        assertFalse(second.getStatus());
+    }
+
+    @Test
+    public void testTransferFromFrozenAccount() {
+        Customer customer = new Customer();
+        BankAccount sender = customer.getAccounts().get(0);
+        BankAccount receiver = customer.openAccount();
+        sender.deposit(100);
+        new Administrator("admin1", "admin123").freezeAccount(sender);
+
+        assertThrows(IllegalArgumentException.class, () -> customer.transfer(sender, receiver, 50));
+        assertEquals(100, sender.getBalance(), 0.001);
+        assertEquals(0, receiver.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testTransferIntoFrozenAccount() {
+        Customer customer = new Customer();
+        BankAccount sender = customer.getAccounts().get(0);
+        BankAccount receiver = customer.openAccount();
+        sender.deposit(100);
+        new Administrator("admin1", "admin123").freezeAccount(receiver);
+
+        customer.transfer(sender, receiver, 50);   // money can still go in
+
+        assertEquals(50, sender.getBalance(), 0.001);
+        assertEquals(50, receiver.getBalance(), 0.001);
     }
 }

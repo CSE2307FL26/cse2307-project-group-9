@@ -46,6 +46,17 @@ public class Administrator {
         account.deductFee(amount);
     }
 
+    // Stops money being taken out of the account until it is unfrozen
+    public void freezeAccount(BankAccount account) {
+        validateAccount(account);
+        account.setFrozen(true);
+    }
+
+    public void unfreezeAccount(BankAccount account) {
+        validateAccount(account);
+        account.setFrozen(false);
+    }
+
     private void validateAccount(BankAccount account) {
 
         if (account == null) {

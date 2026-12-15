@@ -42,7 +42,7 @@ public class HistoryMenu {
             if (b.hasLowBalanceWarning()) {
                 System.out.println("Low-balance warning: $" + money(b.getLowBalanceLimit()));
             }
-            System.out.println(b.getStatus() ? "Status: Active" : "Status: Closed");
+            System.out.println("Status: " + statusOf(b));
             System.out.println();
         }
     }
@@ -94,6 +94,13 @@ public class HistoryMenu {
         for (Transaction t : matches) {
             System.out.println(t.getDate() + " | ID: " + t.getID() + " | $" + money(t.getAmount()));
         }
+    }
+
+    private String statusOf(BankAccount account) {
+        if (!account.getStatus()) {
+            return "Closed";
+        }
+        return account.isFrozen() ? "Frozen" : "Active";
     }
 
     // "+$" for money in, "-$" for money out (withdrawals and fees)

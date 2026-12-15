@@ -10,6 +10,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import main.Administrator;
 import main.AccountActions;
 import main.BankAccount;
 import main.Customer;
@@ -225,5 +226,54 @@ public class AccountActionsTest {
 
         assertEquals(70.0, account.getBalance(), 0.001);
         assertEquals(30.0, second.getBalance(), 0.001);
+    }
+
+    // ---------- Frozen accounts ----------
+
+    private void freezeFirstAccount() {
+        new Administrator("admin1", "admin123").freezeAccount(customer.getAccounts().get(0));
+    }
+
+    @Test
+    public void testCannotWithdrawFromFrozenAccount() {
+        BankAccount account = accountWith100();
+        freezeFirstAccount();
+
+        actionsWithInput("").performWithdraw();   // not asked for an amount
+
+        assertEquals(100.0, account.getBalance(), 0.001);
+        assertTrue(output.toString().contains("is frozen by the bank"));
+    }
+
+    @Test
+    public void testCannotTransferFromFrozenAccount() {
+        BankAccount account = accountWith100();
+        customer.openAccount();
+        freezeFirstAccount();
+
+        actionsWithInput("").performTransfer();
+
+        assertEquals(100.0, account.getBalance(), 0.001);
+        assertTrue(output.toString().contains("cannot transfer money out of it"));
+    }
+
+    @Test
+    public void testCannotCloseFrozenAccount() {
+        customer.openAccount();
+        freezeFirstAccount();
+
+        actionsWithInput("").performCloseAccount();
+
+        assertTrue(customer.getAccounts().get(0).getStatus());
+        assertTrue(output.toString().contains("cannot close it"));
+    }
+
+    @Test
+    public void testCanStillDepositIntoFrozenAccount() {
+        freezeFirstAccount();
+
+        actionsWithInput("25\n").performDeposit();
+
+        assertEquals(25.0, customer.getAccounts().get(0).getBalance(), 0.001);
     }
 }
