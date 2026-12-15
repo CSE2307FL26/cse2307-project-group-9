@@ -28,11 +28,9 @@ Micaiah Finerson
 18. A bank customer should be able to change their username. (Imaan)
 19. A bank administrator should be able to freeze and unfreeze an account. A frozen account cannot be withdrawn from, transferred out of, or closed. (Micaiah)
 
-## How to use the app
-
-- **Customer:** choose `1. Customer Login` (built-in login: `customer1` / `password123`) or `3. Create a new customer account`. After 3 wrong passwords you are returned to the start menu.
-- **Administrator:** choose `2. Administrator Login` and log in as `admin1` / `admin123`. The administrator menu has `1. Add interest payment`, `3. Collect account fee`, `4. Freeze bank account` and `5. Unfreeze bank account`; each asks for the customer's username and one of their open account IDs.
-- New customers and password/username changes are saved in `passwords.txt`.
+## NOTES:
+Administrator login: User: admin1. Password: admin123.   
+Default customer login: User: customer1. Password: password123  
 
 ## What user stories were completed this iteration 
 
@@ -42,12 +40,11 @@ Imaan - User should be able to change their password
 Imaan - User should be able to change their username   
 Anna - Bank customer should be able to log out of account  
 Anna - A bank should be able to handle multiple customers   
-Micaiah - 8    
-Micaiah - 10    
+Micaiah - A bank adminstrator should be able to collect fees from existing accounts when necessary.   
+Micaiah - A bank administrator should be able to freeze and unfreeze an account. A frozen account cannot be withdrawn from, transferred out of, or closed.    
 
 ## Is there anything that you implemented but doesn't currently work?
-
-Imaan is currently working on the framework for how to incorporate the password protection for account access, so the second user story for her might need to wait until next iteration
+Nope!
 
 ## What commands are needed to compile and run your code from the command line?
 From cse2307-project-group-9>   
