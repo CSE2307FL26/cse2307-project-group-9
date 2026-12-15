@@ -266,11 +266,11 @@ public class AccountActions {
     public void searchTransactionHistoryByType() {
         System.out.println("You are currently in bank account " + currentAccount.getAccountId());
         System.out.println("What type of transaction are you searching for?");
-        System.out.println("'1' for Deposit, '2' for Withdrawal, '3' for Interest");
+        System.out.println("'1' for Deposit, '2' for Withdrawal, '3' for Interest, '4' for Fee");
 
         int choice = 0;
-        while (choice < 1 || choice > 3) {
-            System.out.print("Enter 1, 2 or 3: ");
+        while (choice < 1 || choice > 4) {
+            System.out.print("Enter 1, 2, 3 or 4: ");
             choice = input.readInt();
         }
 
@@ -281,9 +281,12 @@ public class AccountActions {
         } else if (choice == 2) {
             types = currentAccount.getType("Withdrawal");
             System.out.println("Withdrawals:");
-        } else {
+        } else if (choice == 3) {
             types = currentAccount.getType("Interest");
             System.out.println("Interest payments:");
+        } else {
+            types = currentAccount.getType("Fee");
+            System.out.println("Fees:");
         }
 
         if (types.isEmpty()) {
@@ -385,9 +388,12 @@ public class AccountActions {
             symbolFor(t) + money(t.getAmount());
     }
 
-    // "+$" for money in, "-$" for money out
+    // "+$" for money in, "-$" for money out (withdrawals and fees)
     private String symbolFor(Transaction t) {
-        return t.getType().equals("Withdrawal") ? "-$" : "+$";
+        if (t.getType().equals("Withdrawal") || t.getType().equals("Fee")) {
+            return "-$";
+        }
+        return "+$";
     }
 
     private String money(double amount) {

@@ -161,15 +161,17 @@ public class MainMenu {
 
     // ---------- Administrator functionality ----------
 
-    public void performAddInterest() {
+    // Asks the administrator for a customer and one of their open accounts.
+    // Returns null (after saying why) if either cannot be found.
+    private BankAccount chooseCustomerAccount() {
 
-        // Ask which customer the interest is for
+        // Ask which customer
         System.out.print("\nEnter the customer's username: ");
         Customer owner = findCustomer(input.readWord());
 
         if (owner == null) {
             System.out.println("Customer not found.");
-            return;
+            return null;
         }
 
         // Display that customer's open accounts
@@ -189,19 +191,22 @@ public class MainMenu {
 
         int accountID = input.readInt();
 
-        // Find the selected account (closed accounts cannot receive interest)
-        BankAccount selectedAccount = null;
-
+        // Find the selected account (closed accounts cannot be chosen)
         for (BankAccount account : owner.getAccounts()) {
-
             if (account.getAccountId() == accountID && account.getStatus()) {
-                selectedAccount = account;
-                break;
+                return account;
             }
         }
 
+        System.out.println("Account not found or closed.");
+        return null;
+    }
+
+    public void performAddInterest() {
+
+        BankAccount selectedAccount = chooseCustomerAccount();
+
         if (selectedAccount == null) {
-            System.out.println("Account not found or closed.");
             return;
         }
 
@@ -229,12 +234,43 @@ public class MainMenu {
         }
     }
 
+    public void performCollectFee() {
+
+        BankAccount selectedAccount = chooseCustomerAccount();
+
+        if (selectedAccount == null) {
+            return;
+        }
+
+        // Ask how much the fee is
+        System.out.print("Enter fee amount: $");
+
+        double amount = input.readDouble();
+
+        try {
+
+            administrator.collectFee(selectedAccount, amount);
+
+            System.out.println("Fee collection successful!");
+
+            System.out.println(
+                "New account balance: $" +
+                String.format("%.2f", selectedAccount.getBalance())
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            System.out.println("Fee collection failed: " + e.getMessage());
+        }
+    }
+
     public void displayAdministratorOptions() {
 
         System.out.println("\n237 Bank Administrator Menu");
 
         System.out.println("1. Add interest payment");
         System.out.println("2. Log out");
+        System.out.println("3. Collect account fee");
     }
 
     public void runAdministrator() {
@@ -245,10 +281,12 @@ public class MainMenu {
 
             displayAdministratorOptions();
 
-            selection = getUserSelection(2);
+            selection = getUserSelection(3);
 
             if (selection == 1) {
                 performAddInterest();
+            } else if (selection == 3) {
+                performCollectFee();
             } else {
                 System.out.println("Logged out of the administrator menu.");
             }

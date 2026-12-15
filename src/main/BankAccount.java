@@ -50,6 +50,32 @@ public void addInterestPayment(double amount) {
     transactions.add(transaction);
 }
 
+public void deductFee(double amount) {
+
+    // Check whether the account is active
+    if (!active) {
+        throw new IllegalArgumentException("Cannot collect fees from a closed account.");
+    }
+
+    // Fee must be a valid positive amount
+    if (!Double.isFinite(amount) || amount <= 0) {
+        throw new IllegalArgumentException("Fee must be greater than zero and finite.");
+    }
+
+    // Fee cannot be more than the account has
+    if (wouldOverdraw(amount)) {
+        throw new IllegalArgumentException("Insufficient funds.");
+    }
+
+    // Deduct fee from account balance
+    this.balance -= amount;
+
+    // Record fee in transaction history
+    Transaction transaction = new Transaction("Fee", amount, ID);
+
+    transactions.add(transaction);
+}
+
 
     public double getBalance() {
         return this.balance;
