@@ -78,6 +78,14 @@ public class Customer {
         return newAccount;
     }
 
+    public int getSize() {
+        return size;
+    }
+    private String password;   // put this at the top with your other fields
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
 
     public boolean checkPassword(String attempt) {
         return password != null && password.equals(attempt);

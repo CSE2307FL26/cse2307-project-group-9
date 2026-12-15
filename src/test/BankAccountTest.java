@@ -141,6 +141,7 @@ public class BankAccountTest {
        assertEquals(50,testAccount.getBalance(),0);
 
       }
+
   
       @Test
     public void testCheckPassword() {
@@ -160,6 +161,14 @@ public class BankAccountTest {
         assertEquals(withdrawals.size(), 0);
       }
 
+
+      @Test
+    public void testWouldOverdraw() {
+        BankAccount account = new BankAccount(0);
+        account.deposit(100);
+        assertTrue(account.wouldOverdraw(150));
+        assertFalse(account.wouldOverdraw(50));
+    }
 
    // Administrator and interest payment content below
    
