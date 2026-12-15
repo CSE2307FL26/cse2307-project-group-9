@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test;
 import main.Customer;
 import main.MainMenu;
 
-public class LogOutTest {
+// Runs the whole app through MainMenu with typed input and checks what it prints
+public class MainMenuTest {
 
     private final PrintStream originalOut = System.out;
     private ByteArrayOutputStream output;
@@ -157,6 +158,65 @@ public class LogOutTest {
 
         assertTrue(result.contains("Too many failed login attempts."));
         assertEquals(2, count(result, "1. Customer Login"));
+        assertFalse(result.contains("237 Bank Menu"));   // never reached the customer menu
+    }
+
+    @Test
+    public void testWrongPasswordDoesNotOpenMenu() {
+        String result = runWithInput(
+            "1\ncustomer1\nwrong\ncustomer1\nwrong\ncustomer1\nwrong\n" +
+            "4\n");
+
+        assertEquals(3, count(result, "Incorrect username or password."));
+        assertFalse(result.contains("Login successful!"));
+        assertFalse(result.contains("237 Bank Menu"));
+    }
+
+    @Test
+    public void testLoginWorksAfterWrongPassword() {
+        String result = runWithInput(
+            "1\ncustomer1\nwrong\ncustomer1\npassword123\n" +  // wrong, then right
+            "2\n4\n");
+
+        assertEquals(1, count(result, "Incorrect username or password."));
+        assertTrue(result.contains("237 Bank Menu (account 0)"));
+    }
+
+    @Test
+    public void testFailedAdministratorLoginDoesNotOpenMenu() {
+        String result = runWithInput(
+            "2\nadmin1\nx\nadmin1\nx\nadmin1\nx\n" +
+            "4\n");
+
+        assertTrue(result.contains("Too many failed login attempts."));
+        assertFalse(result.contains("Administrator Menu"));
+    }
+
+    @Test
+    public void testAdministratorAddsInterestFromMenu() {
+        customer.getAccounts().get(0).deposit(100);
+        String result = runWithInput(
+            "2\nadmin1\nadmin123\n" +
+            "1\ncustomer1\n0\n5\n" +   // add $5 interest to customer1's account 0
+            "2\n4\n");
+
+        assertTrue(result.contains("Interest payment successful!"));
+        assertEquals(105.0, customer.getAccounts().get(0).getBalance(), 0.001);
+    }
+
+    @Test
+    public void testSetLowBalanceWarningFromMenu() {
+        customer.getAccounts().get(0).deposit(100);
+        String result = runWithInput(
+            "1\ncustomer1\npassword123\n" +  // log in
+            "12\n40\n" +                     // set warning to $40
+            "4\n70\nno\n" +                  // try to withdraw $70, say no
+            "2\n4\n");                       // log out, exit
+
+        assertTrue(result.contains("12. Set low-balance warning"));
+        assertTrue(result.contains("Low-balance warning set to $40.00"));
+        assertTrue(result.contains("Withdrawal cancelled."));
+        assertEquals(100.0, customer.getAccounts().get(0).getBalance(), 0.001);
     }
 
     @Test

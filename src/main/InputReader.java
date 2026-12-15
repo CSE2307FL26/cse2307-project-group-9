@@ -49,4 +49,30 @@ public class InputReader {
             System.out.print("Please enter a number: ");
         }
     }
+
+    // Asks until the user picks a whole number from 1 to max
+    public int readChoice(String prompt, int max) {
+        int choice = 0;
+        while (choice < 1 || choice > max) {
+            System.out.print(prompt);
+            choice = readInt();
+        }
+        return choice;
+    }
+
+    // Asks until the user enters an amount greater than zero
+    public double readPositiveAmount(String prompt) {
+        double amount = 0;
+        while (amount <= 0) {
+            System.out.print(prompt);
+            amount = readDouble();
+        }
+        return amount;
+    }
+
+    // Asks a yes/no question; anything other than "yes" counts as no
+    public boolean readYes(String prompt) {
+        System.out.print(prompt);
+        return readWord().equalsIgnoreCase("yes");
+    }
 }

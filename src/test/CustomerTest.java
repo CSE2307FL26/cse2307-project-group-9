@@ -1,4 +1,3 @@
-
 package test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -155,6 +154,21 @@ public class CustomerTest {
         BankAccount next = customer.openAccount();
         assertEquals(2, next.getAccountId());
         assertEquals(2, customer.getSize());
+    }
+
+    @Test
+    public void testGetOpenAccountsExcept() {
+        Customer customer = new Customer();
+        BankAccount first = customer.getAccounts().get(0);
+        BankAccount second = customer.openAccount();
+        BankAccount third = customer.openAccount();
+        customer.closeAccount(2);
+
+        // Leaves out closed accounts and the one passed in
+        assertEquals(1, customer.getOpenAccountsExcept(first).size());
+        assertSame(second, customer.getOpenAccountsExcept(first).get(0));
+        assertFalse(customer.getOpenAccountsExcept(null).contains(third));
+        assertEquals(2, customer.getOpenAccountsExcept(null).size());
     }
 
     // ---------- Transfer tests ----------

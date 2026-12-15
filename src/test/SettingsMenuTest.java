@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import main.BankAccount;
 import main.Customer;
 import main.InputReader;
 import main.MainMenu;
@@ -145,5 +146,34 @@ public class SettingsMenuTest {
         assertTrue(result.contains("13. Change password"));
         assertTrue(result.contains("14. Change username"));
         assertTrue(result.contains("Welcome to 237 Bank, alice2!"));
+    }
+
+    // ---------- Low-balance warning ----------
+
+    @Test
+    public void testSetLowBalanceWarning() {
+        BankAccount account = alice.getAccounts().get(0);
+        settingsWithInput("50\n").setLowBalanceWarning(account);
+
+        assertEquals(50.0, account.getLowBalanceLimit(), 0.001);
+        assertTrue(output.toString().contains("Low-balance warning set to $50.00 for account 0."));
+    }
+
+    @Test
+    public void testTurnLowBalanceWarningOff() {
+        BankAccount account = alice.getAccounts().get(0);
+        account.setLowBalanceLimit(50);
+        settingsWithInput("0\n").setLowBalanceWarning(account);
+
+        assertFalse(account.hasLowBalanceWarning());
+        assertTrue(output.toString().contains("Low-balance warning turned off"));
+    }
+
+    @Test
+    public void testLowBalanceWarningAsksAgainForBadAmount() {
+        BankAccount account = alice.getAccounts().get(0);
+        settingsWithInput("-5\nabc\n25\n").setLowBalanceWarning(account);
+
+        assertEquals(25.0, account.getLowBalanceLimit(), 0.001);
     }
 }

@@ -23,6 +23,15 @@ Micaiah Finerson
 13. Bank administrator should be able to log into their account. User: admin1. Password: admin123. (Micaiah)
 14. Bank customer should be able to log out of account (Anna)
 15. A bank should be able to make multiple customers accounts (Anna)
+16. A bank customer should be able to set a low-balance warning, so they are warned before a withdrawal or transfer leaves less than that amount. (Imaan)
+17. A bank customer should be able to change their password. (Imaan)
+18. A bank customer should be able to change their username. (Imaan)
+
+## How to use the app
+
+- **Customer:** choose `1. Customer Login` (built-in login: `customer1` / `password123`) or `3. Create a new customer account`. After 3 wrong passwords you are returned to the start menu.
+- **Administrator:** choose `2. Administrator Login` and log in as `admin1` / `admin123`. The administrator menu has `1. Add interest payment` and `3. Collect account fee`; both ask for the customer's username and one of their open account IDs.
+- New customers and password/username changes are saved in `passwords.txt`.
 
 ## What user stories were completed this iteration 
 
@@ -41,6 +50,9 @@ Imaan is currently working on the framework for how to incorporate the password 
 
 ## What commands are needed to compile and run your code from the command line?
 From cse2307-project-group-9>   
+\> bash runApp.sh
+
+or, step by step:  
 \> javac -d bin src/main/*.java  
 \> java -cp bin main.MainMenu  
 

@@ -9,7 +9,6 @@ public class BankAccount {
     private double balance;
     private List<Transaction> transactions;
     private int ID;
-    private String password;
     private boolean active;
     private double lowBalanceLimit;   // 0 means the warning is off
 
@@ -130,14 +129,6 @@ public void deductFee(double amount) {
 
     public int getAccountId() {
         return ID;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public boolean checkPassword(String attempt) {
-        return this.password != null && this.password.equals(attempt);
     }
 
     public boolean getStatus() {

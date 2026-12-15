@@ -2,7 +2,6 @@ package test;
 
 import main.BankAccount;
 import main.Transaction;
-import main.Customer;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
@@ -11,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Test;
@@ -35,8 +33,6 @@ public class BankAccountTest {
             //do nothing, test passes
         }
     }
-
-
 
     @Test
     public void testWithdraw() {
@@ -93,9 +89,9 @@ public class BankAccountTest {
 
         List<Transaction> history = testAccount.getTransactionHistory();
 
-        assertEquals(history.size(), 2);
-        assertEquals(history.get(0).getAmount(), 10, 0.01);
-        assertEquals(history.get(1).getAmount(), 20, 0.01);
+        assertEquals(2, history.size());
+        assertEquals(10, history.get(0).getAmount(), 0.01);
+        assertEquals(20, history.get(1).getAmount(), 0.01);
     }
 
     @Test
@@ -109,7 +105,7 @@ public class BankAccountTest {
 
         LocalDate currentDate = LocalDate.now(); 
 
-        assertEquals(history.size(), 2);
+        assertEquals(2, history.size());
         assertEquals(currentDate, history.get(0).getDate());
         assertEquals(currentDate, history.get(1).getDate());
     }
@@ -123,63 +119,38 @@ public class BankAccountTest {
 
         List<Transaction> history = testAccount.getTransactionHistory();
 
-        assertEquals(history.size(), 2);
+        assertEquals(2, history.size());
         assertEquals("Deposit", history.get(0).getType());
         assertEquals("Deposit", history.get(1).getType());
     }
 
-    @Test 
-    public void testAdditionalAccountCreation() {
-        Customer customer = new Customer(); //starts with one bank account
-        assertEquals(1, customer.getAccounts().size());
-
-        customer.openAccount();
-
-        assertEquals(2, customer.getAccounts().size());
-    }
-
     @Test
-    public void testAdditionalAccountID() {
-        Customer customer = new Customer(); //starts with account ID 0
-        customer.openAccount();
-        customer.openAccount();
-
-        //IDs are assigned in order of creation
-        assertEquals(0, customer.getAccounts().get(0).getAccountId());
-        assertEquals(1, customer.getAccounts().get(1).getAccountId());
-        assertEquals(2, customer.getAccounts().get(2).getAccountId());
-    }
-
-
-    @Test
-    public void testCurentBalance(){
-        BankAccount testAccount= new BankAccount(0);
-        testAccount.deposit(50);
-       assertEquals(50,testAccount.getBalance(),0);
-
-      }
-
-  
-      @Test
-    public void testCheckPassword() {
-        BankAccount testAccount= new BankAccount(0);
-        testAccount.setPassword("secret");
-        assertTrue(testAccount.checkPassword("secret"));
-        assertFalse(testAccount.checkPassword("wrong"));
-    }
-      @Test 
-      public void testGetTransactionType() {
+    public void testCurrentBalance() {
         BankAccount testAccount = new BankAccount(0);
-        testAccount.deposit(10);
+        testAccount.deposit(50);
+        assertEquals(50, testAccount.getBalance(), 0.001);
+    }
+
+    // getType should return only the transactions of the type asked for
+    @Test
+    public void testGetTypeReturnsOnlyMatchingTransactions() {
+        BankAccount testAccount = new BankAccount(0);
+        testAccount.deposit(100);
+        testAccount.deposit(50);
+        testAccount.withdraw(30);
+        testAccount.addInterestPayment(5);
+
         List<Transaction> deposits = testAccount.getType("Deposit");
-        List<Transaction> withdrawals = testAccount.getType("Withdrawal");
+        assertEquals(2, deposits.size());
+        assertEquals(100, deposits.get(0).getAmount(), 0.01);
+        assertEquals(50, deposits.get(1).getAmount(), 0.01);
 
-        assertEquals(deposits.size(), 1);
-        assertEquals(withdrawals.size(), 0);
-      }
+        assertEquals(1, testAccount.getType("Withdrawal").size());
+        assertEquals(1, testAccount.getType("Interest").size());
+        assertEquals(0, testAccount.getType("Fee").size());
+    }
 
-
-      @Test
+    @Test
     public void testWouldOverdraw() {
         BankAccount account = new BankAccount(0);
         account.deposit(100);
@@ -187,8 +158,8 @@ public class BankAccountTest {
         assertFalse(account.wouldOverdraw(50));
     }
 
-   // Administrator and interest payment content below
-   
+    // ---------- Interest payments ----------
+
     @Test
     public void testAddInterestPayment() {
         BankAccount account = new BankAccount(1);
@@ -255,7 +226,55 @@ public class BankAccountTest {
         assertEquals("Interest", interestTransaction.getType());
         assertEquals(50, interestTransaction.getAmount(), 0.001);
     }
+
+    // ---------- Low-balance warning ----------
+
+    @Test
+    public void testWarningIsOffByDefault() {
+        BankAccount account = new BankAccount(0);
+        assertFalse(account.hasLowBalanceWarning());
+        assertEquals(0.0, account.getLowBalanceLimit(), 0.001);
+    }
+
+    @Test
+    public void testSetLowBalanceLimit() {
+        BankAccount account = new BankAccount(0);
+        account.setLowBalanceLimit(50);
+        assertTrue(account.hasLowBalanceWarning());
+        assertEquals(50.0, account.getLowBalanceLimit(), 0.001);
+    }
+
+    @Test
+    public void testNegativeLowBalanceLimitIsRejected() {
+        BankAccount account = new BankAccount(0);
+        assertThrows(IllegalArgumentException.class, () -> account.setLowBalanceLimit(-10));
+    }
+
+    @Test
+    public void testWouldGoBelowLowBalance() {
+        BankAccount account = new BankAccount(0);
+        account.deposit(100);
+        account.setLowBalanceLimit(50);
+        assertTrue(account.wouldGoBelowLowBalance(60));   // leaves $40
+        assertFalse(account.wouldGoBelowLowBalance(50));  // leaves exactly $50
+        assertFalse(account.wouldGoBelowLowBalance(10));  // leaves $90
+    }
+
+    @Test
+    public void testNoLowBalanceWarningWhenTurnedOff() {
+        BankAccount account = new BankAccount(0);
+        account.deposit(100);
+        account.setLowBalanceLimit(50);
+        account.setLowBalanceLimit(0);
+        assertFalse(account.hasLowBalanceWarning());
+        assertFalse(account.wouldGoBelowLowBalance(99));
+    }
+
+    @Test
+    public void testEachAccountHasItsOwnLowBalanceLimit() {
+        BankAccount first = new BankAccount(0);
+        BankAccount second = new BankAccount(1);
+        first.setLowBalanceLimit(50);
+        assertFalse(second.hasLowBalanceWarning());
+    }
 }
-
-
-

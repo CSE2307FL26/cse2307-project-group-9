@@ -141,4 +141,89 @@ public class AccountActionsTest {
         assertTrue(customer.getAccounts().get(0).getStatus());
         assertTrue(output.toString().contains("You cannot close your only open account."));
     }
+
+    // The customer's first account with $100 in it
+    private BankAccount accountWith100() {
+        BankAccount account = customer.getAccounts().get(0);
+        account.deposit(100);
+        return account;
+    }
+
+    // ---------- Low-balance warning: withdrawals ----------
+
+    @Test
+    public void testWithdrawBelowWarningCanBeCancelled() {
+        BankAccount account = accountWith100();
+        account.setLowBalanceLimit(50);
+        actionsWithInput("60\nno\n").performWithdraw();
+
+        assertEquals(100.0, account.getBalance(), 0.001);
+        assertTrue(output.toString().contains("below your low-balance warning of $50.00"));
+        assertTrue(output.toString().contains("Withdrawal cancelled."));
+    }
+
+    @Test
+    public void testWithdrawBelowWarningCanContinue() {
+        BankAccount account = accountWith100();
+        account.setLowBalanceLimit(50);
+        actionsWithInput("60\nyes\n").performWithdraw();
+
+        assertEquals(40.0, account.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testWithdrawAboveWarningDoesNotAsk() {
+        BankAccount account = accountWith100();
+        account.setLowBalanceLimit(50);
+        actionsWithInput("20\n").performWithdraw();
+
+        assertEquals(80.0, account.getBalance(), 0.001);
+        assertFalse(output.toString().contains("low-balance warning"));
+    }
+
+    @Test
+    public void testOverdrawStillCancelledWithLowBalanceWarningSet() {
+        BankAccount account = accountWith100();
+        account.setLowBalanceLimit(50);
+        actionsWithInput("150\n").performWithdraw();
+
+        assertEquals(100.0, account.getBalance(), 0.001);
+        assertTrue(output.toString().contains("this would overdraw your account"));
+    }
+
+    // ---------- Low-balance warning: transfers ----------
+
+    @Test
+    public void testTransferBelowWarningCanBeCancelled() {
+        BankAccount account = accountWith100();
+        BankAccount second = customer.openAccount();
+        account.setLowBalanceLimit(50);
+        actionsWithInput("1\n70\nno\n").performTransfer();
+
+        assertEquals(100.0, account.getBalance(), 0.001);
+        assertEquals(0.0, second.getBalance(), 0.001);
+        assertTrue(output.toString().contains("Transfer cancelled."));
+    }
+
+    @Test
+    public void testTransferBelowWarningCanContinue() {
+        BankAccount account = accountWith100();
+        BankAccount second = customer.openAccount();
+        account.setLowBalanceLimit(50);
+        actionsWithInput("1\n70\nyes\n").performTransfer();
+
+        assertEquals(30.0, account.getBalance(), 0.001);
+        assertEquals(70.0, second.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testTransferAboveWarningDoesNotAsk() {
+        BankAccount account = accountWith100();
+        BankAccount second = customer.openAccount();
+        account.setLowBalanceLimit(50);
+        actionsWithInput("1\n30\n").performTransfer();
+
+        assertEquals(70.0, account.getBalance(), 0.001);
+        assertEquals(30.0, second.getBalance(), 0.001);
+    }
 }
