@@ -1,6 +1,8 @@
+
 package test;
 
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 import main.BankAccount;
 import main.Customer;
@@ -9,8 +11,57 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CustomerTest {
+
+    @Test
+    public void customerShouldBeAbleToLoginWithCorrectCredentials() {
+
+        Customer customer = new Customer("john123", "password123");
+
+        assertTrue(customer.login("john123", "password123"));
+    }
+
+    @Test
+    public void customerShouldNotLoginWithIncorrectPassword() {
+
+        Customer customer = new Customer("john123", "password123");
+
+        assertFalse(customer.login("john123", "wrongpassword"));
+    }
+
+    @Test
+    public void customerShouldNotLoginWithIncorrectUsername() {
+
+        Customer customer = new Customer("john123", "password123");
+
+        assertFalse(customer.login("wronguser", "password123"));
+    }
+
+    @Test
+    public void customerShouldNotLoginWithEmptyCredentials() {
+
+        Customer customer = new Customer("john123", "password123");
+
+        assertFalse(customer.login("", ""));
+    }
+
+    @Test
+    public void customerShouldNotLoginWithNullCredentials() {
+
+        Customer customer = new Customer("john123", "password123");
+
+        assertFalse(customer.login(null, null));
+    }
+
+    @Test
+    public void customerShouldNotAllowEmptyStoredCredentials() {
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Customer("", "");
+        });
+    }
 
     @Test
     public void testNewCustomer() {
@@ -67,6 +118,21 @@ public class CustomerTest {
     }
 
     @Test
+    public void testCloseExistingAccount() {
+
+        Customer bankService = new Customer(); //opens accountNumber 0
+
+        bankService.openAccount(); //opens accountNumber 1
+
+        boolean result = bankService.closeAccount(1);
+
+        assertTrue("The account has closed successfully", result);
+        // Closed accounts stay in the list but are marked inactive
+        assertFalse("The account should no longer be active",
+                bankService.getAccounts().get(1).getStatus());
+    }
+
+    @Test
     public void testCloseAccountDoesNotAffectOtherAccounts() {
         Customer customer = new Customer();
         BankAccount first = customer.getAccounts().get(0);
@@ -89,5 +155,87 @@ public class CustomerTest {
         BankAccount next = customer.openAccount();
         assertEquals(2, next.getAccountId());
         assertEquals(2, customer.getSize());
+    }
+
+    // ---------- Transfer tests ----------
+
+    @Test
+    public void testTransferMoneyBetweenAccounts() {
+
+        Customer bank = new Customer();
+        BankAccount account1 = bank.getAccounts().get(0); //ID: 0
+        BankAccount account2 = bank.openAccount();        //ID: 1
+        account1.deposit(10);
+        account2.deposit(10);
+
+        bank.transfer(account1, account2, 5);
+
+        assertEquals(5.00, account1.getBalance(), 0.001);
+        assertEquals(15.00, account2.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testTransferWithInsufficientFunds() {
+
+        Customer bank = new Customer();
+        BankAccount account1 = bank.getAccounts().get(0);
+        BankAccount account2 = bank.openAccount();
+        account1.deposit(100.00);
+        account2.deposit(500.00);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            bank.transfer(account1, account2, 200.00);
+        });
+
+        assertEquals(100.00, account1.getBalance(), 0.001);
+        assertEquals(500.00, account2.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testNegativeTransfer() {
+
+        Customer bank = new Customer();
+        BankAccount account1 = bank.getAccounts().get(0);
+        BankAccount account2 = bank.openAccount();
+        account1.deposit(1000.00);
+        account2.deposit(500.00);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            bank.transfer(account1, account2, -100.00);
+        });
+
+        assertEquals(1000.00, account1.getBalance(), 0.001);
+        assertEquals(500.00, account2.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testZeroDollarTransfer() {
+
+        Customer bank = new Customer();
+        BankAccount account1 = bank.getAccounts().get(0);
+        BankAccount account2 = bank.openAccount();
+        account1.deposit(1000.00);
+        account2.deposit(500.00);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            bank.transfer(account1, account2, 0.00);
+        });
+
+        assertEquals(1000.00, account1.getBalance(), 0.001);
+        assertEquals(500.00, account2.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testTransferToSameAccount() {
+
+        Customer bank = new Customer();
+        BankAccount account1 = bank.getAccounts().get(0);
+        account1.deposit(1000.00);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            bank.transfer(account1, account1, 200.00);
+        });
+
+        assertEquals(1000.00, account1.getBalance(), 0.001);
     }
 }
