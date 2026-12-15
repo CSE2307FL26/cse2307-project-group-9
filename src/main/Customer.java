@@ -140,6 +140,13 @@ public class Customer {
         return username;
     }
 
+    public void setUsername(String username) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username cannot be empty.");
+        }
+        this.username = username;
+    }
+
     public String getPassword() {
         return password;
     }

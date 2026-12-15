@@ -120,6 +120,49 @@ public class PasswordManagerTest {
         assertTrue(secondRun.customerLogin());
     }
 
+    // ---------- Change password and username (Imaan's tests) ----------
+
+    private PasswordManager makeManager() {
+        return new PasswordManager(file);
+    }
+
+    @Test
+    public void testChangePassword() {
+        PasswordManager pm = makeManager();
+        pm.addPassword("alice", "old1");
+        pm.changePassword("alice", "new1");
+        assertTrue(pm.checkLogin("alice", "new1"));
+        assertFalse(pm.checkLogin("alice", "old1"));
+    }
+
+    @Test
+    public void testChangeId() {
+        PasswordManager pm = makeManager();
+        pm.addPassword("alice", "pass1");
+        assertTrue(pm.changeId("alice", "alice2"));
+        assertTrue(pm.checkLogin("alice2", "pass1"));
+        assertFalse(pm.accountExists("alice"));
+    }
+
+    @Test
+    public void testChangeIdTaken() {
+        PasswordManager pm = makeManager();
+        pm.addPassword("alice", "pass1");
+        pm.addPassword("bob", "pass2");
+        assertFalse(pm.changeId("alice", "bob"));
+        assertTrue(pm.checkLogin("alice", "pass1"));   // alice unchanged
+    }
+
+    @Test
+    public void testChangeIdIsSaved() {
+        makeManager().addPassword("alice", "pass1");
+        makeManager().changeId("alice", "alice2");
+
+        PasswordManager reloaded = makeManager();
+        assertTrue(reloaded.checkLogin("alice2", "pass1"));
+        assertFalse(reloaded.accountExists("alice"));
+    }
+
     @Test
     public void testSavedUsernameCannotBeTakenAgain() {
         new PasswordManager(file).addPassword("bob", "bobpass");

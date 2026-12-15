@@ -39,33 +39,50 @@ public class BankAccountTest {
 
 
     @Test
-    public void testWithdraw(){
-        BankAccount testAccount= new BankAccount(0);
-        testAccount.deposit(50);
-        testAccount.withdraw(10);
-        assertEquals(40,testAccount.getBalance(),0);
-
-      }
+    public void testWithdraw() {
+        BankAccount testAccount = new BankAccount(0);
+        testAccount.deposit(100);
+        testAccount.withdraw(40);
+        assertEquals(60, testAccount.getBalance(), 0.001);
+    }
 
     @Test
-    public void testInvalidWithdraw(){
-        BankAccount testAccount= new BankAccount(0);
+    public void testInvalidWithdraw() {
+        BankAccount testAccount = new BankAccount(0);
         testAccount.deposit(50);
-        try{
-            testAccount.withdraw(60);
+
+        try {
+            testAccount.withdraw(60);   // more than balance
             fail();
-        }catch(IllegalArgumentException e){
-            // do nothing, test passes
+        } catch (IllegalArgumentException e) {
+            // test passes
         }
 
-         try{
-            testAccount.withdraw(-1);
+        try {
+            testAccount.withdraw(-1);   // negative
             fail();
-        }catch(IllegalArgumentException e){
-            // do nothing, test passes
+        } catch (IllegalArgumentException e) {
+            // test passes
         }
 
-      }
+        try {
+            testAccount.withdraw(0);    // zero
+            fail();
+        } catch (IllegalArgumentException e) {
+            // test passes
+        }
+
+        assertEquals(50, testAccount.getBalance(), 0.001);   // balance unchanged
+    }
+
+    // Withdrawal gets recorded in the history
+    @Test
+    public void testWithdrawAddsTransaction() {
+        BankAccount account = new BankAccount(0);
+        account.deposit(100);
+        account.withdraw(40);
+        assertEquals(1, account.getType("Withdrawal").size());
+    }
 
     @Test
     public void testViewTransactionDeposit() {

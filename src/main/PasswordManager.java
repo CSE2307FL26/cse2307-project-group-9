@@ -90,6 +90,17 @@ public class PasswordManager {
         rewriteFile();
     }
 
+    // Moves a saved login to a new username. Returns false (and changes
+    // nothing) if the old username is not saved or the new one is taken.
+    public boolean changeId(String oldId, String newId) {
+        if (!accountExists(oldId) || accountExists(newId)) {
+            return false;
+        }
+        passwords.put(newId, passwords.remove(oldId));
+        rewriteFile();
+        return true;
+    }
+
     private void rewriteFile() {
         if (fileName == null) {
             return;

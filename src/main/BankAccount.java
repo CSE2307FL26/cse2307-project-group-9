@@ -82,8 +82,8 @@ public void deductFee(double amount) {
     }
 
     public void withdraw(double amount) {
-    if (amount < 0) {
-        throw new IllegalArgumentException("amount cannot be negative.");
+    if (amount <= 0) {
+        throw new IllegalArgumentException("Withdrawal amount must be positive.");
     }
     if (wouldOverdraw(amount)) {
         throw new IllegalArgumentException("Insufficient funds.");

@@ -28,6 +28,10 @@ public class AccountActions {
         return currentAccount;
     }
 
+    public Customer getCustomer() {
+        return customer;
+    }
+
     // ---------- Money ----------
 
     public void performDeposit() {
