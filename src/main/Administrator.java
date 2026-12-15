@@ -35,12 +35,34 @@ public class Administrator {
     // Add interest to an existing bank account
     public void addInterest(BankAccount account, double amount) {
 
+        validateAccount(account);
+        account.addInterestPayment(amount);
+    }
+
+    // Collect a fee from an existing bank account
+    public void collectFee(BankAccount account, double amount) {
+
+        validateAccount(account);
+        account.deductFee(amount);
+    }
+
+    // Stops money being taken out of the account until it is unfrozen
+    public void freezeAccount(BankAccount account) {
+        validateAccount(account);
+        account.setFrozen(true);
+    }
+
+    public void unfreezeAccount(BankAccount account) {
+        validateAccount(account);
+        account.setFrozen(false);
+    }
+
+    private void validateAccount(BankAccount account) {
+
         if (account == null) {
             throw new IllegalArgumentException(
                 "Bank account cannot be null."
             );
         }
-
-        account.addInterestPayment(amount);
     }
 }

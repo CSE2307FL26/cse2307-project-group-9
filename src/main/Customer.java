@@ -1,4 +1,3 @@
-
 package main;
 
 import java.util.List;
@@ -7,14 +6,11 @@ import java.util.ArrayList;
 public class Customer {
 
     private List<BankAccount> accounts;
-
-    // New login variables
+    private int size;            // number of open accounts
     private String username;
     private String password;
 
-    // Original constructor
-    private int size;
-
+    // Creates a customer without login details (used by tests)
     public Customer() {
         this.username = null;
         this.password = null;
@@ -22,7 +18,7 @@ public class Customer {
         initializeAccounts();
     }
 
-    // New constructor that creates a customer with login credentials
+    // Creates a customer with login details
     public Customer(String username, String password) {
 
         if (username == null || username.isBlank() ||
@@ -79,59 +75,49 @@ public class Customer {
     }
 
 
-    public boolean checkPassword(String attempt) {
-        return password != null && password.equals(attempt);
-    }
-
+    // Closes an account. Returns false if the account does not exist, is
+    // already closed, is frozen, or is the customer's only open account.
     public boolean closeAccount(int accountNumber) {
-
-        // Check whether the account exists
         if (accountNumber < 0 || accountNumber >= accounts.size()) {
             return false;
         }
-
         BankAccount account = accounts.get(accountNumber);
-
-        // An account that is already closed cannot be closed again,
-        // and the customer must always keep at least one open account
-        if (!account.getStatus() || size <= 1) {
+        if (!account.getStatus() || account.isFrozen() || size <= 1) {
             return false;
         }
 
-        //Remove the account from the bank by setting its status as false
+        // Closed accounts stay in the list but are marked inactive
         account.setBankStatus(false);
         account.setBankAmount(0);
         size--;
-
         return true;
     }
 
-    public void transfer(BankAccount sender,
-                         BankAccount receiver,
-                         double amount) {
+    // Returns the customer's open accounts, leaving out the one given
+    public List<BankAccount> getOpenAccountsExcept(BankAccount excluded) {
+        List<BankAccount> open = new ArrayList<>();
+        for (BankAccount account : accounts) {
+            if (account.getStatus() && account != excluded) {
+                open.add(account);
+            }
+        }
+        return open;
+    }
 
-        // Prevent transferring to the same account
+    // Moves money between two of the customer's accounts
+    public void transfer(BankAccount sender, BankAccount receiver, double amount) {
         if (sender == receiver) {
-            throw new IllegalArgumentException(
-                "Cannot transfer to the same account"
-            );
+            throw new IllegalArgumentException("Cannot transfer to the same account");
         }
-
-        // Prevent negative or zero transfers
+        if (sender.isFrozen()) {
+            throw new IllegalArgumentException("Cannot transfer money from a frozen account");
+        }
         if (amount <= 0) {
-            throw new IllegalArgumentException(
-                "Transfer amount must be positive"
-            );
+            throw new IllegalArgumentException("Transfer amount must be positive");
         }
-
-        // Check whether sender has enough money
         if (sender.getBalance() < amount) {
-            throw new IllegalArgumentException(
-                "Insufficient funds"
-            );
+            throw new IllegalArgumentException("Insufficient funds");
         }
-
-        // Complete transfer
         sender.withdraw(amount);
         receiver.deposit(amount);
     }
@@ -140,8 +126,11 @@ public class Customer {
         return username;
     }
 
-    public String getPassword() {
-        return password;
+    public void setUsername(String username) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username cannot be empty.");
+        }
+        this.username = username;
     }
 
     public int getSize() {
