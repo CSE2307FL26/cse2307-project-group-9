@@ -1,5 +1,6 @@
 package main;
 
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,20 +11,24 @@ public class BankAccount {
     private int ID;
     private String password;
     private boolean active;
+    private double lowBalanceLimit;   // 0 means the warning is off
 
     public BankAccount(int accountID) {
         this.balance = 0;
-        this.transactions = new ArrayList<>();
+        transactions = new ArrayList<>();
         this.ID = accountID;
         this.active = true;
+        this.lowBalanceLimit = 0;
     }
 
     public void deposit(double amount) {
-        if (amount <= 0) {
-            throw new IllegalArgumentException("Deposit amount must be positive.");
+        if(amount > 0) {
+            this.balance += amount;
+            Transaction transaction = new Transaction("Deposit", amount, ID);
+            transactions.add(transaction);
+        } else {
+            throw new IllegalArgumentException();
         }
-        this.balance += amount;
-        transactions.add(new Transaction("Deposit", amount, ID));
     }
 
 
@@ -51,36 +56,50 @@ public void addInterestPayment(double amount) {
     }
 
     public void withdraw(double amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Amount cannot be negative.");
-        }
-        if (wouldOverdraw(amount)) {
-            throw new IllegalArgumentException("Insufficient funds.");
-        }
-        this.balance -= amount;
-        transactions.add(new Transaction("Withdrawal", amount, ID));
+    if (amount < 0) {
+        throw new IllegalArgumentException("amount cannot be negative.");
     }
+    if (wouldOverdraw(amount)) {
+        throw new IllegalArgumentException("Insufficient funds.");
+    }
+    this.balance -= amount;
+    Transaction transaction = new Transaction("Withdrawal", amount, ID);
+    transactions.add(transaction);
+}
 
+    // True if taking out this amount would leave a negative balance
     public boolean wouldOverdraw(double amount) {
         return amount > balance;
     }
 
-    public double getBalance() {
-        return this.balance;
+    // ---------- Low-balance warning ----------
+
+    // Sets the balance the customer wants to be warned about going below.
+    // 0 turns the warning off.
+    public void setLowBalanceLimit(double limit) {
+        if (limit < 0) {
+            throw new IllegalArgumentException("Low-balance warning amount cannot be negative.");
+        }
+        this.lowBalanceLimit = limit;
     }
+
+    public double getLowBalanceLimit() {
+        return lowBalanceLimit;
+    }
+
+    public boolean hasLowBalanceWarning() {
+        return lowBalanceLimit > 0;
+    }
+
+    // True if taking out this amount would leave less than the warning amount
+    public boolean wouldGoBelowLowBalance(double amount) {
+        return hasLowBalanceWarning() && balance - amount < lowBalanceLimit;
+    }
+
+
 
     public List<Transaction> getTransactionHistory() {
         return transactions;
-    }
-
-    public List<Transaction> getType(String type) {
-        List<Transaction> listType = new ArrayList<>();
-        for (Transaction t : transactions) {
-            if (t.getType().equals(type)) {
-                listType.add(t);
-            }
-        }
-        return listType;
     }
 
     public int getAccountId() {
@@ -106,7 +125,6 @@ public void addInterestPayment(double amount) {
     public void setBankAmount(double n) {
         balance = n;
     }
-}
 
     public List<Transaction> getType(String type) {
         List<Transaction> listType = new ArrayList<>();

@@ -8,33 +8,47 @@ import java.util.HashMap;
 import java.util.Scanner;
 import java.util.Set;
 
+// Saves customer usernames and passwords to a file so that accounts
+// created in the app can still log in the next time it runs.
 public class PasswordManager {
 
-    private static final String FILE_NAME = "passwords.txt";
-    private HashMap<String, String> passwords;   // customer ID -> password
+    public static final String DEFAULT_FILE_NAME = "passwords.txt";
 
+    private String fileName;                     // null = keep in memory only
+    private HashMap<String, String> passwords;   // username -> password
+
+    // Uses passwords.txt in the folder the app is run from
     public PasswordManager() {
-        passwords = new HashMap<>();
+        this(DEFAULT_FILE_NAME);
+    }
+
+    // Uses the given file, or no file at all if fileName is null (for tests)
+    public PasswordManager(String fileName) {
+        this.fileName = fileName;
+        this.passwords = new HashMap<>();
         loadPasswords();
     }
 
-    // Reads passwords.txt into the map
+    // Reads the file into the map
     private void loadPasswords() {
-        try (Scanner fileReader = new Scanner(new File(FILE_NAME))) {
+        if (fileName == null) {
+            return;
+        }
+        try (Scanner fileReader = new Scanner(new File(fileName))) {
             while (fileReader.hasNextLine()) {
                 String line = fileReader.nextLine().trim();
                 if (line.isEmpty()) continue;
                 String[] parts = line.split(",");
-                if (parts.length == 2) {
+                if (parts.length == 2 && !parts[0].isBlank() && !parts[1].isBlank()) {
                     passwords.put(parts[0].trim(), parts[1].trim());
                 }
             }
         } catch (FileNotFoundException e) {
-            System.out.println("No passwords file found. Starting fresh.");
+            // No saved accounts yet: the file is created when the first account is saved
         }
     }
 
-    // True if the ID exists and the password matches
+    // True if the username exists and the password matches
     public boolean checkLogin(String id, String attempt) {
         String saved = passwords.get(id);
         return saved != null && saved.equals(attempt);
@@ -44,10 +58,18 @@ public class PasswordManager {
         return passwords.containsKey(id);
     }
 
+    // Returns the saved password for a username, or null if there is none
+    public String getPassword(String id) {
+        return passwords.get(id);
+    }
+
     // Adds a new customer and saves it to the file
     public void addPassword(String id, String password) {
         passwords.put(id, password);
-        try (FileWriter writer = new FileWriter(FILE_NAME, true)) {   // true = append
+        if (fileName == null) {
+            return;
+        }
+        try (FileWriter writer = new FileWriter(fileName, true)) {   // true = append
             writer.write(id + "," + password + "\n");
         } catch (IOException e) {
             System.out.println("Error saving password: " + e.getMessage());
@@ -55,26 +77,29 @@ public class PasswordManager {
     }
 
     public Set<String> getAllIds() {
-    return passwords.keySet();
-}
-
-public void removeAccount(String id) {
-    passwords.remove(id);
-    rewriteFile();
-}
-
-public void changePassword(String id, String newPassword) {
-    passwords.put(id, newPassword);
-    rewriteFile();
-}
-
-private void rewriteFile() {
-    try (FileWriter writer = new FileWriter(fileName)) {
-        for (String key : passwords.keySet()) {
-            writer.write(key + "," + passwords.get(key) + "\n");
-        }
-    } catch (IOException e) {
-        System.out.println("Error saving: " + e.getMessage());
+        return passwords.keySet();
     }
-}
+
+    public void removeAccount(String id) {
+        passwords.remove(id);
+        rewriteFile();
+    }
+
+    public void changePassword(String id, String newPassword) {
+        passwords.put(id, newPassword);
+        rewriteFile();
+    }
+
+    private void rewriteFile() {
+        if (fileName == null) {
+            return;
+        }
+        try (FileWriter writer = new FileWriter(fileName)) {
+            for (String key : passwords.keySet()) {
+                writer.write(key + "," + passwords.get(key) + "\n");
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving: " + e.getMessage());
+        }
+    }
 }
