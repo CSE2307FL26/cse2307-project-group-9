@@ -1,6 +1,6 @@
 package main;
 
-// Lets a logged-in customer change their password.
+// Lets a logged-in customer change their password and username.
 // MainMenu creates one of these each time a customer logs in.
 public class SettingsMenu {
 
@@ -31,6 +31,19 @@ public class SettingsMenu {
         customer.setPassword(newPassword);
         passwordManager.changePassword(customer.getUsername(), newPassword);
         System.out.println("Password changed.");
+        return true;
+    }
+
+    // Saves a new username if nobody else has it
+    public boolean changeUsername() {
+        System.out.print("Enter new username: ");
+        String newUsername = input.readWord();
+        if (!passwordManager.changeId(customer.getUsername(), newUsername)) {
+            System.out.println("That username is taken. No changes made.");
+            return false;
+        }
+        customer.setUsername(newUsername);
+        System.out.println("Username changed to " + newUsername + ".");
         return true;
     }
 }

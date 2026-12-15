@@ -10,7 +10,7 @@ import java.util.Scanner;
 public class MainMenu {
 
     private static final int LOGOUT_SELECTION = 2;
-    private static final int MAX_SELECTION = 13;
+    private static final int MAX_SELECTION = 14;
     private static final int MIN_PASSWORD_LENGTH = 4;
 
     private List<Customer> customers;
@@ -275,6 +275,7 @@ public class MainMenu {
         System.out.println("11. Search Transaction History by Type");
         System.out.println("12. Set low-balance warning");
         System.out.println("13. Change password");
+        System.out.println("14. Change username");
     }
 
     public int getUserSelection(int max) {
@@ -302,6 +303,7 @@ public class MainMenu {
             case 11: actions.searchTransactionHistoryByType(); break;
             case 12: actions.setLowBalanceWarning(); break;
             case 13: settings.changePassword(); break;
+            case 14: settings.changeUsername(); break;
         }
     }
 

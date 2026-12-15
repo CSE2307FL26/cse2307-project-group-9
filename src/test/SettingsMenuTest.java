@@ -54,4 +54,31 @@ public class SettingsMenuTest {
 
         assertTrue(alice.login("alice", "new1"));
     }
+
+    @Test
+    public void testChangeUsername() {
+        Customer alice = new Customer("alice", "pass1");
+        PasswordManager pm = new PasswordManager(null);
+        pm.addPassword("alice", "pass1");
+
+        assertTrue(makeMenu(alice, pm, "alice2\n").changeUsername());
+
+        assertEquals("alice2", alice.getUsername());
+        assertTrue(alice.login("alice2", "pass1"));
+        assertTrue(pm.checkLogin("alice2", "pass1"));
+        assertFalse(pm.accountExists("alice"));
+    }
+
+    @Test
+    public void testChangeUsernameTaken() {
+        Customer alice = new Customer("alice", "pass1");
+        PasswordManager pm = new PasswordManager(null);
+        pm.addPassword("alice", "pass1");
+        pm.addPassword("bob", "pass2");
+
+        assertFalse(makeMenu(alice, pm, "bob\n").changeUsername());
+
+        assertEquals("alice", alice.getUsername());   // unchanged
+        assertTrue(pm.checkLogin("alice", "pass1"));
+    }
 }
